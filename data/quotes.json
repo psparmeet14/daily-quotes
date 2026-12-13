@@ -1644,5 +1644,82 @@
     "description": "Machiavelli dedicated The Prince to Lorenzo de' Medici, who, his translator notes, never gave him any employment. This chapter is about the people a ruler keeps close. His example is Pandolfo Petrucci of Siena, thought clever simply for employing Antonio da Venafro. Machiavelli then sorts minds into three: those that understand by themselves, those that recognise what others understand, and those that do neither. The second kind, he says, is good. You do not have to know everything if you can tell who does.",
     "image": null,
     "tags": ["character", "knowledge"]
+  },
+  {
+    "id": "2026-12-17",
+    "date": "2026-12-17",
+    "quote": "He would often insist loudly that the gods had given to men the means of living easily, but this had been put out of sight, because we require honeyed cakes, unguents and the like.",
+    "author": "Diogenes of Sinope, as reported by Diogenes Laertius, Lives of Eminent Philosophers VI.44 (trans. R.D. Hicks, 1925)",
+    "person": "Diogenes of Sinope",
+    "source": "https://archive.org/download/livesofeminentph02dioguoft/livesofeminentph02dioguoft_djvu.txt",
+    "description": "Almost everything known about Diogenes comes from stories collected long after his death, and this book of Diogenes Laertius is mostly a run of his retorts. He made his home in a tub and once threw away his cup after watching a child drink from its hands. The line after this one is the barb: to a man whose servant was putting on his shoes, he said he would not reach full felicity until the servant wiped his nose as well. Every comfort you add is something you may stop being able to do without.",
+    "image": null,
+    "tags": ["wealth", "health"]
+  },
+  {
+    "id": "2026-12-18",
+    "date": "2026-12-18",
+    "quote": "There is no magic like a good turn, and the way to gain friendly feelings is to do friendly acts.",
+    "author": "Baltasar Gracián, The Art of Worldly Wisdom, maxim CXI, \"Have Friends\" (trans. Joseph Jacobs, 1892)",
+    "person": "Baltasar Gracián",
+    "source": "https://archive.org/download/artworldlywisdo01jacogoog/artworldlywisdo01jacogoog_djvu.txt",
+    "description": "Gracián was a Jesuit of Aragon, and his book is three hundred short maxims on getting on in a world of patrons and rivals. This one opens by calling a friend a second existence. The reasoning stays practical: the most and best of us depend on others, and we have to live either among friends or among enemies. His method is modest. Seek someone every day to be a well-wisher, if not a friend, and in time some of them will become close.",
+    "image": null,
+    "tags": ["kindness", "action"]
+  },
+  {
+    "id": "2026-12-19",
+    "date": "2026-12-19",
+    "quote": "A free man thinks of death least of all things; and his wisdom is a meditation not of death but of life.",
+    "author": "Baruch Spinoza, Ethics, Part IV, Prop. LXVII (trans. R.H.M. Elwes)",
+    "person": "Baruch Spinoza",
+    "source": "https://www.gutenberg.org/cache/epub/3800/pg3800.txt",
+    "description": "The Ethics is laid out like geometry, in propositions and proofs, and this one opens a short run on what Spinoza calls the free man. The note just before defines him: a man led only by emotion or opinion is a slave, one led by reason is his own master. The proof adds that the free man is not led by fear but directly desires what is good, striving to act, to live and to preserve his being. Fear makes a poor compass. Plan around what you want to build, not what you dread.",
+    "image": null,
+    "tags": ["time", "courage"]
+  },
+  {
+    "id": "2026-12-20",
+    "date": "2026-12-20",
+    "quote": "Each one fascinated through one of the five senses, by sound and the other powers, these five, deer, elephants, moths, fish, bees, go to their death and are dissolved in the five elements; how can man escape, who is fascinated by all five senses?",
+    "author": "Adi Shankara (attributed), Vivekachudamani (The Crest-Jewel of Wisdom), verse 78 (trans. Charles Johnston, 1925)",
+    "person": "Adi Shankara",
+    "source": "https://archive.org/download/crestjewelofwisd0000shan/crestjewelofwisd0000shan_djvu.txt",
+    "description": "The Crest-Jewel of Wisdom is a teacher's instruction to a student seeking liberation, and Johnston's title page gives it as attributed to Shankara. The verse just before says the things of sense exist to teach the soul through experience; the trouble starts when they fascinate. Each creature in the list is undone by a single sense. The next verse goes further: poison slays only the one it enters, but things of sense destroy through mere beholding. Notice how many senses at once your screen is working on.",
+    "image": null,
+    "tags": ["attention", "discipline"]
+  },
+  {
+    "id": "2026-12-21",
+    "date": "2026-12-21",
+    "quote": "It is then right to say that what we do depends on what we are; but it is necessary to add also that we are, to a certain extent, what we do, and that we are creating ourselves continually.",
+    "author": "Henri Bergson, Creative Evolution, ch. I (trans. Arthur Mitchell, 1911)",
+    "person": "Henri Bergson",
+    "source": "https://www.gutenberg.org/cache/epub/26163/pg26163.txt",
+    "description": "Bergson is trying here to pin down what it means for a conscious being to exist, and he reaches for a painter. No one, not even the artist, could have foreseen exactly what a finished portrait would be, and the moments of our life, of which we are the artisans, are the same. A few lines on comes his summary: to exist is to change, to change is to mature, to mature is to go on creating oneself endlessly. Your habits are not only evidence of who you are. They are how you are being made.",
+    "image": null,
+    "tags": ["character", "action"]
+  },
+  {
+    "id": "2026-12-22",
+    "date": "2026-12-22",
+    "quote": "The greatest minds, as they are capable of the highest excellences, are open likewise to the greatest aberrations; and those who travel very slowly may yet make far greater progress, provided they keep always to the straight road, than those who, while they run, forsake it.",
+    "author": "René Descartes, Discourse on Method, Part I (trans. John Veitch)",
+    "person": "René Descartes",
+    "source": "https://www.gutenberg.org/cache/epub/59/pg59.txt",
+    "description": "Descartes opens the Discourse with a dry observation: good sense is the most equally distributed thing among men, since hardly anyone wishes for more of it than he already has. His point is that people differ less in reason than in where they fix their attention. Just before this passage he says a vigorous mind is not enough, the prime requisite is rightly to apply it. In the next paragraph he adds that he has never fancied his own mind better than ordinary. Steady in the right direction beats fast and scattered.",
+    "image": null,
+    "tags": ["persistence", "humility"]
+  },
+  {
+    "id": "2026-12-23",
+    "date": "2026-12-23",
+    "quote": "To secure ourselves against defeat lies in our own hands, but the opportunity of defeating the enemy is provided by the enemy himself.",
+    "author": "Sun Tzu, The Art of War, ch. IV, \"Tactical Dispositions\", 2 (trans. Lionel Giles, 1910)",
+    "person": "Sun Tzu",
+    "source": "https://www.gutenberg.org/cache/epub/132/pg132.txt",
+    "description": "The Art of War is a manual for generals, and chapter IV is about putting your own position in order first. The sentence before this one says the good fighters of old made themselves safe from defeat and then waited. Giles adds a short bracketed note on what the enemy provides: a mistake. Sun Tzu follows with the awkward corollary, that one may know how to conquer without being able to do it. Much of what decides an outcome is out of your hands. Not losing usually isn't.",
+    "image": null,
+    "tags": ["discipline", "attention"]
   }
 ]
