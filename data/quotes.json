@@ -1721,5 +1721,82 @@
     "description": "The Art of War is a manual for generals, and chapter IV is about putting your own position in order first. The sentence before this one says the good fighters of old made themselves safe from defeat and then waited. Giles adds a short bracketed note on what the enemy provides: a mistake. Sun Tzu follows with the awkward corollary, that one may know how to conquer without being able to do it. Much of what decides an outcome is out of your hands. Not losing usually isn't.",
     "image": null,
     "tags": ["discipline", "attention"]
+  },
+  {
+    "id": "2026-12-24",
+    "date": "2026-12-24",
+    "quote": "The learning of many things teacheth not understanding, else would it have taught Hesiod and Pythagoras, and again Xenophanes and Hekataios.",
+    "author": "Heraclitus, fragment 16 (Bywater numbering), in John Burnet, Early Greek Philosophy (2nd ed., 1908)",
+    "person": "Heraclitus",
+    "source": "https://archive.org/download/burnetgreek00burnrich/burnetgreek00burnrich_djvu.txt",
+    "description": "Nothing Heraclitus wrote survives whole. What we have are sentences later authors quoted, which Burnet gathers and numbers. This one is unusually rude: it names names. The next fragment goes after Pythagoras again, for claiming as his own wisdom what was only a knowledge of many things. Just before, Heraclitus says the eyes are more exact witnesses than the ears, and Burnet sums up the point: personal inquiry is better than tradition. Reading more is not the same as understanding more.",
+    "image": null,
+    "tags": ["knowledge", "humility"]
+  },
+  {
+    "id": "2026-12-25",
+    "date": "2026-12-25",
+    "quote": "…he perceiv'd that every sort of them plac'd their Delight in those Things which they possess'd at present, and that their Appetites were their God, and that they lost themselves in gathering up the little Things of this World; and that the Desire of getting more, kept them employ'd till they came to their Graves.",
+    "author": "Ibn Tufail, Hayy ibn Yaqzan (The Improvement of Human Reason, Exhibited in the Life of Hai Ebn Yokdhan), sec. 116 (trans. Simon Ockley, 1708)",
+    "person": "Ibn Tufail",
+    "source": "https://www.gutenberg.org/cache/epub/16831/pg16831.txt",
+    "description": "Ibn Tufail's hero is suckled by a roe on an empty island and works out the nature of the world by reason alone. Late in the story he is brought to an inhabited island and tries to teach its people. They treat him civilly and withdraw. Disputing with them, he notes, only made them more obstinate. Then he does something unusual for the hero of a philosophical tale: he apologises, tells them to keep to their ways, and goes home. The urge for a little more is easier to see in others.",
+    "image": null,
+    "tags": ["wealth", "attention"]
+  },
+  {
+    "id": "2026-12-26",
+    "date": "2026-12-26",
+    "quote": "For me, then, nobility is synonymous with a life of effort, ever set on excelling oneself, in passing beyond what one is to what one sets up as a duty and an obligation.",
+    "author": "José Ortega y Gasset, The Revolt of the Masses, ch. VII, \"Noble Life and Common Life, or Effort and Inertia\" (1930; authorised English translation, 1932)",
+    "person": "José Ortega y Gasset",
+    "source": "https://archive.org/download/dli.ministry.22030/E02227_The_Revolt_Of_The_Masses_djvu.txt",
+    "description": "Ortega's book is a warning about what he calls the mass-man, and he insists early that this is not a division into social classes. The real split, he says, is between those who make great demands on themselves and those for whom to live is to be what they already are, mere buoys that float on the waves. Here he approves the Chinese custom by which a son's rank ennobles his forebears, not the reverse. Nobility, in his sense, is not inherited. It is kept up by effort, or lost.",
+    "image": null,
+    "tags": ["character", "discipline"]
+  },
+  {
+    "id": "2026-12-27",
+    "date": "2026-12-27",
+    "quote": "Thus our happiness will never consist (and it is right that it should not consist) in complete enjoyment, which would leave nothing more to be desired and would make our mind [esprit] stupid; but it must consist in a perpetual progress to new pleasures and new perfections.",
+    "author": "Gottfried Wilhelm Leibniz, The Principles of Nature and of Grace, §18 (1714; trans. Robert Latta, 1898)",
+    "person": "Gottfried Wilhelm Leibniz",
+    "source": "https://archive.org/download/monadologyotherp00leibrich/monadologyotherp00leibrich_djvu.txt",
+    "description": "Latta tells how Prince Eugene asked Leibniz for a condensed statement of his philosophy and kept what he got, this or the Monadology, like a jewel in a case. These are the closing lines of the Principles. The argument is theological: supreme felicity can never be complete, because God is infinite and cannot be entirely known. Just before, Leibniz sets real tranquillity against the Stoics, who forcibly school themselves to patience. A goal you could finish would, on his account, leave you duller.",
+    "image": null,
+    "tags": ["purpose", "persistence"]
+  },
+  {
+    "id": "2026-12-28",
+    "date": "2026-12-28",
+    "quote": "Men must be decided on what they will NOT do, and then they are able to act with vigor in what they ought to do.",
+    "author": "Mencius, The Works of Mencius, Book IV, Part II, ch. VIII (trans. James Legge)",
+    "person": "Mencius",
+    "source": "https://archive.org/download/fourbooksconfuci00leggiala/fourbooksconfuci00leggiala_djvu.txt",
+    "description": "Much of Book IV of the Works of Mencius is a run of short sayings, and this is one whole chapter. Legge's note gives the Chinese more literally: men have the not-do, and afterwards they can have the do. His heading sums it up: clear discrimination of what is wrong must precede vigorous right-doing. The older commentary he cites makes it concrete: a man who will not take in an irregular way will be able to yield a thousand chariots. Settle your refusals early, and your effort stops leaking.",
+    "image": null,
+    "tags": ["discipline", "action"]
+  },
+  {
+    "id": "2026-12-29",
+    "date": "2026-12-29",
+    "quote": "The man who has no tincture of philosophy goes through life imprisoned in the prejudices derived from common sense, from the habitual beliefs of his age or his nation, and from convictions which have grown up in his mind without the co-operation or consent of his deliberate reason.",
+    "author": "Bertrand Russell, The Problems of Philosophy, ch. XV, \"The Value of Philosophy\" (1912)",
+    "person": "Bertrand Russell",
+    "source": "https://www.gutenberg.org/cache/epub/5827/pg5827.txt",
+    "description": "This is the last chapter of a short introductory book, and Russell uses it to answer the 'practical' man, who thinks philosophy useless hair-splitting. He concedes a lot. Philosophy cannot point to a body of settled answers the way the sciences can. Its value, he says just before this, lies largely in its very uncertainty. A few lines on he states the trade: it lessens our certainty about what things are and widens our sense of what they may be. Ask where one of your firmer opinions came from.",
+    "image": null,
+    "tags": ["knowledge", "humility"]
+  },
+  {
+    "id": "2026-12-30",
+    "date": "2026-12-30",
+    "quote": "Man's freedom is never in being saved troubles, but it is the freedom to take trouble for his own good, to make the trouble an element in his joy.",
+    "author": "Rabindranath Tagore, Sadhana: The Realisation of Life, \"The Problem of Evil\" (1913)",
+    "person": "Rabindranath Tagore",
+    "source": "https://www.gutenberg.org/cache/epub/6842/pg6842.txt",
+    "description": "Tagore says in his preface that these essays grew out of Bengali talks he gave to students at his school in Bolpur. The sentence follows a small scene. A poor labourer's wife complains that her eldest boy is to be sent to a rich relative's house for part of the year. The kindness is what hurts her, because a mother's trouble is her own by right of love. A few lines on Tagore calls pain the hard coin paid for everything valuable. Not every burden someone offers to lift is one you want lifted.",
+    "image": null,
+    "tags": ["courage", "purpose"]
   }
 ]
