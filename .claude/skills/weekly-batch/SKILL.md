@@ -48,19 +48,21 @@ git log --remotes=origin --not origin/main --format='%h %s (%D)' | grep 'Queue q
 
 Stop, and say why in one line, if any of these hold:
 - an open pull request's title starts with `Queue quotes for`, or the last
-  command prints anything (a batch pushed but not yet merged) — a second
-  batch would claim the same dates;
+  command prints a batch still waiting for review — a second batch would
+  claim the same dates. If it prints a branch with no open pull request, look
+  at `…/pulls?state=closed&head=psparmeet14:<branch>`: closed without merging
+  means the owner turned that batch down, so ignore it and carry on;
 - `days` is 8 or more — the queue is healthy;
 - `complete=true` — the 365-day cycle is full.
 
 ## 2. Pick the people
 
 ```bash
-node scripts/pick-voices.mjs 7 2
+node scripts/pick-voices.mjs 7 3
 ```
 
 This returns two groups, `modern` (3 picks) and `classic` (4 picks), each
-with 2 alternates: least-quoted first, random among equals, nobody quoted in
+with 3 alternates: least-quoted first, random among equals, nobody quoted in
 the last 21 days. Each person comes with suggested sources and a `beware`
 list of famous lines that are *not* theirs. Use the picks; if one yields
 nothing usable after a real attempt, swap in an alternate **from the same
@@ -74,7 +76,7 @@ This applies to both groups, before any verifying:
   by the scheduling script. One sentence is ideal, two is fine.
 - **Everyday modern English.** No thee, thou, hath or "perceiv'd" (the script
   refuses the common ones), and none of the harder cases it cannot see:
-  inverted word order, allusions that need explaining ("the wily Hippomenes"),
+  inverted word order ("What so great happiness as to be beloved"), allusions that need explaining ("the wily Hippomenes"),
   technical terms, a "he" or "this" pointing at something not in the quote.
 - **It must mean something to a stranger, on its own,** about living better:
   character, work, time, wealth, health, courage, kindness, attention, purpose.
@@ -94,13 +96,16 @@ This applies to both groups, before any verifying:
    from a named news organisation. Quote sites, listicles, LinkedIn posts,
    "quote of the day" articles and social-media images are never evidence,
    however many of them agree.
-3. **Fetch that page.** Most of these sites are not reachable from the cloud
-   environment, but the Wayback Machine's copy is:
+3. **Fetch that page** from its own site:
    ```bash
-   curl -sL -m 60 -o /tmp/texts/<name>.html "https://web.archive.org/web/2id_/<original URL>"
+   curl -sSL -m 60 -o /tmp/texts/<name>.html -w '%{http_code}\n' "<original URL>"
    ```
-   (`2id_` asks for the newest capture, exactly as the site served it.) It
-   sometimes answers 429 or 503: wait 15 seconds and retry twice.
+   Only sites in the environment's allowed domains can be reached. If the
+   output says the network settings don't allow the host, or the site answers
+   with a 403 or a "checking your browser" page, do not retry: try the
+   person's next source, then an alternate, and name the host in the report
+   so the owner can add it. Do not use web.archive.org; it drops every
+   connection from cloud sessions (24 Dec 2026).
 4. **Match it word for word** with `node scripts/verify-quote.mjs`. It must
    print FOUND. Use the wording in the source, even where the version going
    round differs; if the popular version is a paraphrase, the source's own
@@ -181,9 +186,7 @@ classic alternate rather than trusting memory.
 - **person** — the exact `person` spelling from `data/philosophers.json` or `data/modern-voices.json`.
 - **tags** — exactly two of the 14 themes in CLAUDE.md. `stoicism` only for
   actual Stoics (Zeno, Epictetus, Seneca, Marcus Aurelius).
-- **source** — required; the URL the passage was matched against. For a page
-  fetched through the Wayback Machine give the original address, so the owner
-  can open it; give the `web.archive.org` one only if the original is gone.
+- **source** — required; the URL the passage was matched against.
 - **description** — the part readers come back for. Before writing, read the
   15 most recent descriptions in `data/quotes.json` and match that voice:
   - 3–6 sentences, roughly 300–520 characters, straight apostrophes.
