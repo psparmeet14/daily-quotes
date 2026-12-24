@@ -3,16 +3,18 @@
  *
  * A batch branch may change data/quotes.json in exactly one way: new quotes
  * appended on consecutive days after the base branch's last date, each with
- * a source link to the text it was checked against, a person and two
- * themes. Existing entries must be untouched — a batch that quietly edits
- * old quotes would sail through review. Prints the new quotes as markdown,
- * which becomes the pull request description the owner reviews on a phone.
+ * a source link to the text it was checked against, a person and two themes,
+ * and short and plain enough to read at a glance. Existing entries must be
+ * untouched — a batch that quietly edits old quotes would sail through review.
+ * Prints the new quotes as markdown, which becomes the pull request
+ * description the owner reviews on a phone.
  *
  * Usage: node scripts/check-batch.mjs [base-ref=origin/main]
  * Exits 1 on any rule broken (problems are printed above the summary).
  */
 import { execFileSync } from "node:child_process";
 import { addDays, readQuotes } from "./lib/calendar.mjs";
+import { readModern, readingProblems } from "./lib/voices.mjs";
 
 const base = process.argv[2] || "origin/main";
 const before = JSON.parse(execFileSync("git", ["show", `${base}:data/quotes.json`], { encoding: "utf8", maxBuffer: 1 << 26 }));
@@ -34,8 +36,11 @@ for (const q of added) {
   if (!/^https?:\/\//.test(q.source || "")) problems.push(`${q.date}: no source link`);
   if (!("person" in q)) problems.push(`${q.date}: no person`);
   if (!Array.isArray(q.tags) || q.tags.length !== 2) problems.push(`${q.date}: needs two themes`);
+  for (const p of readingProblems(q.quote)) problems.push(`${q.date}: ${p}`);
   expect = addDays(q.date, 1);
 }
+const modern = new Set((await readModern()).map((p) => p.person));
+const modernAdded = added.filter((q) => modern.has(q.person)).length;
 if (!added.length) problems.push("no new quotes in this branch");
 
 const day = (id) => new Date(id + "T00:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
@@ -44,7 +49,7 @@ if (problems.length) {
   lines.push("### ⚠️ Batch check failed", "", ...problems.map((p) => `- ${p}`), "");
 }
 if (added.length) {
-  lines.push(`### ${added.length} quote(s) for ${day(added[0].date)} → ${day(added.at(-1).date)}`, "");
+  lines.push(`### ${added.length} quote(s) for ${day(added[0].date)} → ${day(added.at(-1).date)}`, "", `${modernAdded} modern, ${added.length - modernAdded} classic.`, "");
   added.forEach((q, i) => {
     lines.push(
       `#### ${i + 1}. ${day(q.date)} — ${q.person || "Unknown origin"}`,
