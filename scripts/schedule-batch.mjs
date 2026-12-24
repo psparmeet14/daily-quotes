@@ -3,10 +3,13 @@
  *
  * Takes drafted entries (no id or date) and assigns them to the days right
  * after the last queued quote, in a random order that keeps the archive
- * varied: no two consecutive days share a theme, and nobody returns within
- * 21 days. The entries are appended to data/quotes.json in the file's own
- * layout — one field per line, tags on one line — so the diff is a pure
- * addition, and the release filter then publishes one per day.
+ * varied: modern and classic voices take turns (never two modern days in a
+ * row, nor three classic), no two consecutive days share a theme, and nobody
+ * returns within 21 days. Quotes too long or old-fashioned to read at a
+ * glance are refused (see lib/voices.mjs). The entries are appended to
+ * data/quotes.json in the file's own layout — one field per line, tags on one
+ * line — so the diff is a pure addition, and the release filter then
+ * publishes one per day.
  *
  * Usage: node scripts/schedule-batch.mjs <batch.json>
  *   batch.json: [{ quote, author, person, source, description, tags }, ...]
@@ -15,6 +18,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { randomInt } from "node:crypto";
 import { AUTHOR_GAP_DAYS, QUOTES_FILE, addDays, cycleEnd, daysBetween, lastDate, lastUsedBy } from "./lib/calendar.mjs";
+import { readModern, readingProblems } from "./lib/voices.mjs";
 
 const batchFile = process.argv[2];
 if (!batchFile) {
@@ -35,6 +39,7 @@ batch.forEach((e, i) => {
   if (!("person" in e) || (e.person !== null && typeof e.person !== "string")) problems.push(`${at}: person must be a name or null`);
   if (!Array.isArray(e.tags) || e.tags.length !== 2) problems.push(`${at}: needs exactly two tags`);
   if (typeof e.source === "string" && !/^https?:\/\//.test(e.source)) problems.push(`${at}: source must be a URL`);
+  if (typeof e.quote === "string") for (const p of readingProblems(e.quote)) problems.push(`${at} (${e.person}): ${p}`);
   if ("id" in e || "date" in e) problems.push(`${at}: leave id/date out — this script assigns them`);
 });
 const people = batch.map((e) => e.person).filter(Boolean);
@@ -56,7 +61,22 @@ const lastUsed = lastUsedBy(quotes);
 const prevTags = (quotes.find((q) => q.date === last) || {}).tags || [];
 const dates = batch.map((_, i) => addDays(start, i));
 
-function fits(order, themes) {
+const modernNames = new Set((await readModern()).map((p) => p.person));
+const isModern = (e) => modernNames.has(e.person);
+// The two days before the batch, so the turn-taking carries across weeks.
+const tail = quotes.slice().sort((a, b) => (a.date < b.date ? -1 : 1)).slice(-2).map(isModern);
+
+function takesTurns(order) {
+  const run = [...tail, ...order.map(isModern)];
+  for (let i = tail.length; i < run.length; i++) {
+    if (run[i] && run[i - 1]) return false;
+    if (!run[i] && i > 1 && !run[i - 1] && !run[i - 2]) return false;
+  }
+  return true;
+}
+
+function fits(order, turns, themes) {
+  if (turns && !takesTurns(order)) return false;
   let before = prevTags;
   for (let i = 0; i < order.length; i++) {
     const e = order[i];
@@ -77,18 +97,23 @@ function shuffled(a) {
 }
 
 // Random restarts: 7 entries have 5,040 orders, so this finds a valid one
-// almost at once. Themes are relaxed only if no order can satisfy them.
+// almost at once. Themes are relaxed first, then turn-taking, and only if no
+// order can satisfy them.
 let order = null;
-let themesKept = true;
-for (const themes of [true, false]) {
+const dropped = [];
+for (const [turns, themes] of [[true, true], [true, false], [false, true], [false, false]]) {
   for (let t = 0; t < 50000 && !order; t++) {
     const o = shuffled(batch);
-    if (fits(o, themes)) order = o;
+    if (fits(o, turns, themes)) order = o;
   }
-  if (order) { themesKept = themes; break; }
+  if (order) {
+    if (!themes) dropped.push("a shared theme on consecutive days");
+    if (!turns) dropped.push("a run of modern or classic days");
+    break;
+  }
 }
 if (!order) {
-  console.error(`schedule-batch: no order keeps every author ${AUTHOR_GAP_DAYS}+ days from their last quote — swap a philosopher`);
+  console.error(`schedule-batch: no order keeps every author ${AUTHOR_GAP_DAYS}+ days from their last quote — swap someone`);
   process.exit(1);
 }
 
@@ -116,5 +141,5 @@ JSON.parse(out);
 await writeFile(QUOTES_FILE, out, "utf8");
 
 console.log(`schedule-batch: queued ${order.length} quote(s), ${dates[0]} to ${dates.at(-1)}`);
-if (!themesKept) console.log("  note: no order avoided a shared theme on consecutive days; scheduled anyway");
-order.forEach((e, i) => console.log(`  ${dates[i]}  ${(e.person || "Unknown origin").padEnd(28)} ${e.tags.join(", ")}`));
+if (dropped.length) console.log(`  note: no order avoided ${dropped.join(" or ")}; scheduled anyway`);
+order.forEach((e, i) => console.log(`  ${dates[i]}  ${isModern(e) ? "modern " : "classic"}  ${(e.person || "Unknown origin").padEnd(28)} ${e.tags.join(", ")}`));

@@ -7,7 +7,9 @@
  * quotes, line breaks, words hyphenated across lines, and the "¬" soft
  * hyphen archive.org OCR leaves at page breaks. Wording must be identical.
  * HTML tags are stripped only from .html files — OCR text is full of stray
- * "<" characters, and stripping "tags" from it deletes whole pages.
+ * "<" characters, and stripping "tags" from it deletes whole pages. The same
+ * goes for JSON escapes (\u2019, \n): TED and other sites keep a talk's
+ * transcript in a script block rather than in the page's visible text.
  *
  * Usage: node scripts/verify-quote.mjs <text-file> "<quote>"
  * Exits 0 and prints the surrounding passage when found; exits 1 with the
@@ -24,7 +26,9 @@ if (!file || !quote) {
 const entities = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 function norm(s, isHtml) {
   if (isHtml) {
-    s = s.replace(/<[^>]+>/g, " ")
+    s = s.replace(/\\+u([0-9a-f]{4})/gi, (m, h) => String.fromCharCode(parseInt(h, 16)))
+      .replace(/\\+[nrt]/g, " ")
+      .replace(/<[^>]+>/g, " ")
       .replace(/&(#\d+|#x[0-9a-f]+|\w+);/gi, (m, e) =>
         e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : +e.slice(1)) : entities[e] ?? " ")
       .replace(/\bp\d{2,3}\b/g, " "); // Loeb page markers (LacusCurtius)

@@ -276,8 +276,9 @@
   // from the `author` citation shown on the page. null means no known author.
   // The index is by surname, like the back of a book: the last word of the
   // name, except for the few names where that rule is wrong.
-  // Includes names from data/philosophers.json not yet on the site, so the
-  // weekly batch never has to touch this file; keep the two in step.
+  // Includes names from data/philosophers.json and data/modern-voices.json not
+  // yet on the site, so the weekly batch never has to touch this file; keep
+  // them in step.
   var SORT_AS = {
     "Marcus Aurelius": "Marcus Aurelius",
     "14th Dalai Lama": "Dalai Lama",

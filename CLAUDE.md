@@ -70,6 +70,7 @@ daily-quotes/
 ├── js/search.js        # Search matching and ranking, no DOM (tests: scripts/search.test.mjs)
 ├── data/quotes.json
 ├── data/philosophers.json   # The 100 philosophers the weekly batch draws from
+├── data/modern-voices.json  # The modern people it draws from, with sources and lines that aren't theirs
 ├── images/
 ├── package.json        # Build-time devDeps only (satori, resvg) — zero runtime deps
 ├── scripts/            # Build scripts, fonts, and the queue scripts (pick/schedule/check-batch/queue-status)
@@ -99,15 +100,17 @@ Keep this workflow to a single message from the owner. Never require multiple ba
 ### Scheduling ahead (batch adds)
 The owner may send several quotes at once to cover upcoming days. Append them all to `data/quotes.json` with their future dates (same validation as a daily add), commit once as `Queue quotes for <first-date> to <last-date>`, and push. The deployed site never reveals a quote early: `scripts/filter-released.mjs` drops future-dated entries at build time (so they're absent from the served JSON, the archive, Random, and `/q/` OG pages), and a daily cron in `deploy.yml` (18:30 UTC = midnight IST) redeploys so each quote goes live on its own day. Local preview shows the full queue — it reads the unfiltered repo file.
 
-### Weekly batch (automated, philosophers only)
+### Weekly batch (automated, three modern and four classic)
 From 22 Oct 2026 the remaining days of the cycle are filled by a weekly pipeline instead of hand-prepared quotes. The owner's only job is to review and merge a pull request.
 1. **Sunday, 10:00 IST** — a Claude cloud routine runs the `weekly-batch` skill (`.claude/skills/weekly-batch/SKILL.md`). It skips if a batch PR is still open or 8+ days are already queued.
-2. It picks 7 philosophers from `data/philosophers.json` (`scripts/pick-philosophers.mjs`: least-quoted first, random among equals, nobody within 21 days of their last quote), verifies one passage each **word for word against a fetched public-domain text**, writes descriptions in the house voice, and schedules them with `scripts/schedule-batch.mjs` (next empty dates, random order, no theme repeated on consecutive days).
-3. It pushes a branch with one commit, `Queue quotes for <first> to <last>`. The **Check queued quotes** workflow runs `check:dupes` and `scripts/check-batch.mjs` (only additions, contiguous dates, every quote has a source) and opens the PR with each quote, citation, source link and description laid out for phone review.
+2. It picks 3 modern people from `data/modern-voices.json` and 4 philosophers from `data/philosophers.json` (`scripts/pick-voices.mjs`: least-quoted first, random among equals, nobody within 21 days of their last quote), verifies one quote each **word for word against a fetched original source** (modern pages through the Wayback Machine, philosophers in public-domain texts), writes descriptions in the house voice, and schedules them with `scripts/schedule-batch.mjs` (next empty dates, modern and classic taking turns, no theme repeated on consecutive days).
+   - **Quotes must be plain and short, whoever said them** (since 24 Dec 2026, because long passages from old translations read as too complex): modern English, aim for 25 words; over 35 words, over 220 characters, or old wording ("thou", "hath") is refused by both `schedule-batch.mjs` and the PR check. These limits, and the 3-to-4 mix (`MODERN_PER_WEEK`), live in `scripts/lib/voices.mjs`.
+   - **Modern quotes are in copyright:** one or two sentences with the work and year, at most two quotes from any one book or talk across the site, never lyrics, poems, film or advertising lines.
+3. It pushes a branch with one commit, `Queue quotes for <first> to <last>`. The **Check queued quotes** workflow runs `check:dupes` and `scripts/check-batch.mjs` (only additions, contiguous dates, every quote has a source and passes the length and plain-English limits) and opens the PR with each quote, citation, source link and description laid out for phone review.
 4. The owner merges. The release filter and midnight cron publish one per day, as with any queued quote.
 5. **Queue alert** (`queue-alert.yml`, 09:00 IST daily) opens a GitHub issue — emailed to the owner — when fewer than 5 days are queued, and closes it once a batch lands.
 
-To change a quote in an open batch PR, edit `data/quotes.json` on that branch (keep the dates) and push; the workflow refreshes the PR description. Hand-added quotes (the daily workflow above) still work and simply take the next free date. New philosophers go in `data/philosophers.json`; if their name sorts wrongly by last word, add them to `SORT_AS` in `js/app.js` too.
+To change a quote in an open batch PR, edit `data/quotes.json` on that branch (keep the dates) and push; the workflow refreshes the PR description. Hand-added quotes (the daily workflow above) still work and simply take the next free date. New philosophers go in `data/philosophers.json`, modern people in `data/modern-voices.json`; if their name sorts wrongly by last word, add them to `SORT_AS` in `js/app.js` too.
 
 ## Build phases
 - **Phase 1 (MVP):** Repo + Pages deployment, today-view with date/time, quotes.json, daily add workflow, per-quote URLs, OG meta tags (at minimum site-wide card; per-quote cards if feasible).
