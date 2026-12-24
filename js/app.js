@@ -34,6 +34,7 @@
     tag: null,        // active theme filter in the archive, or null for all
     author: null,     // active author filter (slug), or null for all
     filterBy: "theme", // which filter the archive shows: 'theme' | 'author'
+    query: "",        // search text; while set it replaces both filters
     idx: 0,          // index into state.quotes of the displayed quote
     now: new Date(),
     liked: {},        // id -> true (this browser has liked)
@@ -46,6 +47,9 @@
   var fadeTimer = null;
   var toastTimer = null;
   var popTimer = null;
+  var searchTimer = null;
+  var searchIndex = null;    // built from state.quotes on the first search
+  var searchPushed = false;  // this search already has its own history entry
 
   /* ---------- helpers ---------- */
 
@@ -184,8 +188,10 @@
   function readUrl() {
     var params = new URLSearchParams(location.search);
     var id = params.get("date") || (location.hash ? location.hash.slice(1) : "");
-    // ?author=<slug> and ?tag=<theme> open the archive filtered. The static
-    // /t/ pages land on ?tag=.
+    // ?q=, ?author=<slug> and ?tag=<theme> open the archive filtered. The
+    // static /t/ pages land on ?tag=.
+    var query = (params.get("q") || "").trim().slice(0, 200);
+    if (canSearch(query)) { state.query = query; state.view = "archive"; return; }
     var author = params.get("author");
     if (author && personBySlug(author)) {
       state.author = author; state.filterBy = "author"; state.view = "archive"; return;
@@ -205,7 +211,8 @@
     var url;
     if (state.view === "archive") {
       url = baseHref().replace(location.origin, "") +
-        (state.author ? "?author=" + encodeURIComponent(state.author)
+        (state.query ? "?q=" + encodeURIComponent(state.query)
+          : state.author ? "?author=" + encodeURIComponent(state.author)
           : state.tag ? "?tag=" + encodeURIComponent(state.tag) : "?view=archive");
     } else {
       url = baseHref().replace(location.origin, "") + "?date=" + state.quotes[state.idx].id;
@@ -218,7 +225,7 @@
   function updateDocTitle() {
     if (state.view === "archive") {
       var p = state.author ? personBySlug(state.author) : null;
-      var label = p ? p.name : state.tag ? cap(state.tag) : "";
+      var label = state.query ? "“" + state.query + "”" : p ? p.name : state.tag ? cap(state.tag) : "";
       document.title = (label ? label + " — Archive" : "Archive") + " — Daily Wisdom";
     } else {
       var q = state.quotes[state.idx];
@@ -258,6 +265,7 @@
       state.view = "archive";
       state.tag = tag || null;
       state.author = null;
+      state.query = "";
       state.filterBy = "theme";
     }, false);
   }
@@ -333,6 +341,7 @@
       state.view = "archive";
       state.author = slug || null;
       state.tag = null;
+      state.query = "";
       state.filterBy = "author";
     }, false);
   }
@@ -350,6 +359,108 @@
       state.filterBy = mode;
       renderFilters();
     }
+  }
+
+  /* ---------- search ---------- */
+
+  // The matching lives in js/search.js. If that file did not load, or the page
+  // is an older cached copy without the box, the site works as it did before.
+  function canSearch(text) {
+    return !!(window.DWSearch && els.searchInput) && DWSearch.usable(text);
+  }
+
+  // Runs on typing, so unlike the other filters it does not fade or scroll.
+  // The first keystroke of a search adds a history entry and the rest update
+  // it: Back leaves the search in one step instead of one letter at a time.
+  function applySearch() {
+    clearTimeout(searchTimer);
+    var text = els.searchInput.value.trim();
+    var next = canSearch(text) ? text : "";
+    if (next === state.query) return;
+    state.query = next;
+    state.tag = null;
+    state.author = null;
+    renderArchive();
+    syncUrl(searchPushed);
+    searchPushed = true;
+  }
+
+  function clearSearch() {
+    els.searchInput.value = "";
+    els.searchClear.hidden = true;
+    applySearch();
+    els.searchInput.focus();
+  }
+
+  // From the header icon or "/". No fade here: a phone only opens its keyboard
+  // when focus happens inside the tap itself.
+  function openSearch() {
+    if (state.view !== "archive") {
+      clearTimeout(fadeTimer);
+      els.main.classList.remove("fade");
+      state.view = "archive";
+      state.tag = null;
+      state.author = null;
+      state.query = "";
+      searchPushed = false;
+      syncSearchBox();
+      render();
+      syncUrl(false);
+    }
+    window.scrollTo(0, 0);
+    els.searchInput.focus();
+    els.searchInput.select();
+  }
+
+  // Put the state's query in the box, when something other than typing set it.
+  function syncSearchBox() {
+    clearTimeout(searchTimer);
+    if (!els.searchInput) return;
+    els.searchInput.value = state.query;
+    els.searchClear.hidden = !state.query;
+  }
+
+  // The line under the box, only when the results are not simply what was
+  // typed. Theme names link to the full theme.
+  function renderSearchNote(found) {
+    var el = els.searchNote;
+    if (!el) return;
+    el.textContent = "";
+    el.hidden = true;
+    if (!found) return;
+    var parts = [];
+    if (!found.hits.length) {
+      parts.push("Nothing matches “" + state.query + "”. Try a theme instead.");
+    } else {
+      if (found.corrected) parts.push("Showing results for “" + found.corrected + "”.");
+      if (found.partial) parts.push("No exact match. These are the closest.");
+      if (found.themes.length) parts.push("Including quotes on ");
+    }
+    if (!parts.length) return;
+    el.appendChild(document.createTextNode(parts.join(" ")));
+    if (found.hits.length) {
+      found.themes.forEach(function (t, n) {
+        if (n) el.appendChild(document.createTextNode(n === found.themes.length - 1 ? " and " : ", "));
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = t;
+        b.setAttribute("aria-label", "See all " + t + " quotes");
+        b.addEventListener("click", function () { setTag(t); });
+        el.appendChild(b);
+      });
+      if (found.themes.length) el.appendChild(document.createTextNode("."));
+    }
+    el.hidden = false;
+  }
+
+  // Text with the matched words marked. Always text nodes, never HTML.
+  function appendMarked(el, text, terms, lead) {
+    DWSearch.segments(text, terms, lead).forEach(function (seg) {
+      if (!seg.hit) { el.appendChild(document.createTextNode(seg.text)); return; }
+      var m = document.createElement("mark");
+      m.textContent = seg.text;
+      el.appendChild(m);
+    });
   }
 
   /* ---------- rendering ---------- */
@@ -443,7 +554,18 @@
   function renderArchive() {
     var grid = els.archiveGrid;
     grid.innerHTML = "";
-    renderFilters();
+    var found = null;
+    if (state.query) {
+      searchIndex = searchIndex || DWSearch.create(state.quotes);
+      found = searchIndex.search(state.query);
+    }
+    renderFilters(found);
+    renderSearchNote(found);
+    if (found) {
+      found.hits.forEach(function (hit) { grid.appendChild(archiveCard(hit.i, found)); });
+      renderArchiveCount(found.hits.length);
+      return;
+    }
     renderArchiveCount(0);
     if (!state.quotes.length) {
       var empty = document.createElement("p");
@@ -481,14 +603,22 @@
     var total = state.quotes.length;
     el.hidden = !total;
     if (!total) return;
-    el.textContent = (state.tag || state.author)
+    el.textContent = (state.tag || state.author || state.query)
       ? shown + " of " + quotesWord(total)
       : quotesWord(total) + " since " + fmtDate(state.quotes[0].id, { month: "long", year: "numeric" });
   }
 
   // Everything above the grid: the Themes/Authors switch, then whichever
-  // filter is selected.
-  function renderFilters() {
+  // filter is selected. A search hides both, so results sit under the box;
+  // one that finds nothing brings the themes back as a way on.
+  function renderFilters(found) {
+    if (els.filterSwitch) els.filterSwitch.hidden = !!found;
+    if (found) {
+      if (els.authorIndex) els.authorIndex.hidden = true;
+      if (els.tagBar) els.tagBar.hidden = found.hits.length > 0;
+      if (!found.hits.length) renderTagBar();
+      return;
+    }
     var byAuthor = state.filterBy === "author";
     if (els.filterTheme && els.filterAuthor) {
       els.filterTheme.classList.toggle("active", !byAuthor);
@@ -510,7 +640,7 @@
     var tags = allTags();
     if (!tags.length) return;
 
-    bar.appendChild(tagChip("All", state.quotes.length, !state.tag, function () { setTag(null); }));
+    bar.appendChild(tagChip("All", state.quotes.length, !state.tag && !state.query, function () { setTag(null); }));
     tags.forEach(function (t) {
       bar.appendChild(tagChip(cap(t), counts[t], state.tag === t, function () { setTag(t); }));
     });
@@ -607,7 +737,9 @@
     return b;
   }
 
-  function archiveCard(i) {
+  // `found` is the search result this card belongs to, if any: matched words
+  // are marked, with a line saying why when the quote alone does not show it.
+  function archiveCard(i, found) {
     var q = state.quotes[i];
     var liked = !!state.liked[q.id];
     var card = document.createElement("button");
@@ -626,20 +758,36 @@
 
     var preview = document.createElement("div");
     preview.className = "preview";
-    preview.textContent = "“" + q.quote + "”";
+    var why = null;
+    if (found) {
+      preview.appendChild(document.createTextNode("“"));
+      appendMarked(preview, q.quote, found.terms, 90);
+      preview.appendChild(document.createTextNode("”"));
+      var reason = DWSearch.reason(q, found);
+      if (reason) {
+        why = document.createElement("div");
+        why.className = "why";
+        if (reason.desc) appendMarked(why, q.description, reason.desc, 40);
+        else why.textContent = (reason.themes.length > 1 ? "Themes: " : "Theme: ") + reason.themes.join(", ");
+      }
+    } else {
+      preview.textContent = "“" + q.quote + "”";
+    }
 
     var foot = document.createElement("div");
     foot.className = "foot";
     var author = document.createElement("span");
     author.className = "author";
-    author.textContent = q.author;
+    if (found) appendMarked(author, q.author, found.terms); else author.textContent = q.author;
     var likes = document.createElement("span");
     likes.className = "likes" + (liked ? " liked" : "");
     likes.innerHTML = "♥ <span class=\"n\"></span>";
     likes.querySelector(".n").textContent = displayCount(q.id);
     foot.appendChild(author); foot.appendChild(likes);
 
-    card.appendChild(row); card.appendChild(preview); card.appendChild(foot);
+    card.appendChild(row); card.appendChild(preview);
+    if (why) card.appendChild(why);
+    card.appendChild(foot);
     card.addEventListener("click", function () {
       transitionTo(function () { state.view = "today"; state.idx = i; }, false);
     });
@@ -654,6 +802,8 @@
     fadeTimer = setTimeout(function () {
       mutate();
       state.justLiked = false;
+      searchPushed = false;
+      syncSearchBox();
       render();
       syncUrl(replaceUrl);
       els.main.classList.remove("fade");
@@ -773,6 +923,12 @@
     els.sinceLabel = document.getElementById("since-label");
     els.countLabel = document.getElementById("count-label");
     els.archiveCount = document.getElementById("archive-count");
+    els.filterSwitch = document.getElementById("filter-switch");
+    els.searchOpen = document.getElementById("search-open");
+    els.searchForm = document.getElementById("search-form");
+    els.searchInput = document.getElementById("search-input");
+    els.searchClear = document.getElementById("search-clear");
+    els.searchNote = document.getElementById("search-note");
   }
 
   // Click/tap the quote image to enlarge it in a full-screen overlay.
@@ -833,12 +989,45 @@
     els.lightboxClose = close;
   }
 
+  function wireSearch() {
+    if (!window.DWSearch || !els.searchInput) return;
+    els.searchForm.hidden = false;
+    els.searchOpen.hidden = false;
+    syncSearchBox();
+    els.searchOpen.addEventListener("click", openSearch);
+    els.searchClear.addEventListener("click", clearSearch);
+    els.searchInput.addEventListener("input", function () {
+      els.searchClear.hidden = !els.searchInput.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(applySearch, 120);
+    });
+    els.searchInput.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if (els.searchInput.value) { e.preventDefault(); clearSearch(); } else els.searchInput.blur();
+    });
+    els.searchForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      applySearch();
+      // On a phone, put the keyboard away so the results are visible.
+      if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) els.searchInput.blur();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.querySelector(".lightbox.open")) return;
+      e.preventDefault();
+      openSearch();
+    });
+  }
+
   function wire() {
+    wireSearch();
     els.navToday.addEventListener("click", function () {
       transitionTo(function () { state.view = "today"; state.idx = defaultIdx(); }, false);
     });
     els.navArchive.addEventListener("click", function () {
-      transitionTo(function () { state.view = "archive"; state.tag = null; state.author = null; }, false);
+      transitionTo(function () {
+        state.view = "archive"; state.tag = null; state.author = null; state.query = "";
+      }, false);
     });
     els.navRandom.addEventListener("click", navRandom);
     if (els.filterTheme) els.filterTheme.addEventListener("click", function () { setFilterBy("theme"); });
@@ -847,13 +1036,15 @@
     els.likeBtn.addEventListener("click", toggleLike);
     els.shareBtn.addEventListener("click", share);
     window.addEventListener("popstate", function () {
-      var prevView = state.view;
       state.view = "today";
       state.tag = null;
       state.author = null;
+      state.query = "";
+      searchPushed = false;
       readUrl();
+      syncSearchBox();
       render();
-      if (state.view !== prevView) updateDocTitle();
+      updateDocTitle();
     });
   }
 

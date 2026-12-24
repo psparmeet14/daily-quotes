@@ -19,6 +19,7 @@ A daily-quote website focused on life improvement, happiness, success, wealth, f
 8. **Open Graph / Twitter Card meta tags** — when a quote link is shared on LinkedIn/X, it must unfurl into a rich preview card (quote text + image). This is the primary growth mechanism. Note: since this is a static SPA reading JSON, per-quote OG tags require either pre-generated static pages per quote (preferred — generate them in the GitHub Actions build step) or a default site-wide card as fallback in Phase 1.
 9. **Quote numbering** — display "Quote #N" to signal consistency/streak.
 10. **Edge case:** if no quote exists for today's date, show the most recent quote instead of an empty page.
+11. **Search** — a box above the archive (also the header icon and the `/` key) filters quotes as the reader types, over quote text, author, themes and reflection. Shareable as `?q=<text>`. Client-side only: it searches the already-loaded quotes, so it needs no backend or library and can never show a queued quote. One filter at a time, as with themes and authors: a search replaces them. Matching lives in `js/search.js` (no DOM; run `npm run test:search` after changing it). Its `CONCEPTS` list maps everyday words ("stress", "motivation") to the 14 themes; extend it when a reasonable search finds nothing.
 
 ## Architecture decisions (already made — do not revisit)
 - **No database for quotes.** Quotes live in `data/quotes.json` in the repo, version-controlled.
@@ -66,6 +67,7 @@ daily-quotes/
 ├── archive.html        # All quotes
 ├── css/style.css
 ├── js/app.js
+├── js/search.js        # Search matching and ranking, no DOM (tests: scripts/search.test.mjs)
 ├── data/quotes.json
 ├── data/philosophers.json   # The 100 philosophers the weekly batch draws from
 ├── images/
