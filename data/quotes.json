@@ -1798,5 +1798,82 @@
     "description": "Tagore says in his preface that these essays grew out of Bengali talks he gave to students at his school in Bolpur. The sentence follows a small scene. A poor labourer's wife complains that her eldest boy is to be sent to a rich relative's house for part of the year. The kindness is what hurts her, because a mother's trouble is her own by right of love. A few lines on Tagore calls pain the hard coin paid for everything valuable. Not every burden someone offers to lift is one you want lifted.",
     "image": null,
     "tags": ["courage", "purpose"]
+  },
+  {
+    "id": "2026-12-31",
+    "date": "2026-12-31",
+    "quote": "What so great happiness as to be beloved, and to know that we deserve to be beloved? What so great misery as to be hated, and to know that we deserve to be hated?",
+    "author": "Adam Smith, The Theory of Moral Sentiments, Part III, ch. II (1759; Dublin edition, 1777)",
+    "person": "Adam Smith",
+    "source": "https://www.gutenberg.org/cache/epub/67363/pg67363.txt",
+    "description": "Long before The Wealth of Nations, Smith wrote a book on how people come to judge right and wrong, and this part asks how we judge ourselves. His answer is that each of us splits in two: a spectator who examines, and the person whose conduct is being examined. Virtue is called amiable, he argues, not because it loves itself but because it stirs love in other people. Look at the second half of each question. Being loved is not the prize. Knowing you have earned it is.",
+    "image": null,
+    "tags": ["character", "kindness"]
+  },
+  {
+    "id": "2027-01-01",
+    "date": "2027-01-01",
+    "quote": "The true greatness of man lies in his capacity for eternal progress, otherwise in this temporal sphere he is the weakest of all things, being subject to hunger, thirst, heat, cold, and sorrow.",
+    "author": "Al-Ghazali, The Alchemy of Happiness, ch. 1 (trans. Claud Field, 1910)",
+    "person": "Al-Ghazali",
+    "source": "https://archive.org/download/in.ernet.dli.2015.536237/2015.536237.wisdom-of_djvu.txt",
+    "description": "This closes the first chapter of The Alchemy of Happiness, on knowledge of the self. Just before it Ghazali compares the body to a steed and the soul to its rider. Then he lists how fragile a man is: the sting of a wasp robs him of ease and sleep, the loss of a sixpence upsets his temper, and what he most delights in is often what harms him most. Knowing that helplessness, he says, is itself one of the keys. Admitting what you cannot yet do is where getting better starts.",
+    "image": null,
+    "tags": ["humility", "purpose"]
+  },
+  {
+    "id": "2027-01-02",
+    "date": "2027-01-02",
+    "quote": "Open your eyes and look for some man, or some work for the sake of men, which needs a little time, a little friendship, a little sympathy, a little sociability, a little human toil.",
+    "author": "Albert Schweitzer, Civilization and Ethics, ch. XXI, \"The Ethic of Reverence for Life\" (trans. John Naish, 1923)",
+    "person": "Albert Schweitzer",
+    "source": "https://archive.org/download/CandE_201902/CandE_djvu.txt",
+    "description": "Civilization and Ethics surveys centuries of ethics and ends with Schweitzer's own answer, reverence for life. Here he turns to people whose jobs give them no chance to act as one human being toward another. Reverence for life, he says, is an inexorable creditor: if it finds nothing in a man to take as a pledge but a little time and leisure, it will claim those. He suggests a side-line, even a secret one. The next lines name a lonely person, an invalid, an old man or a child. One free evening is a start.",
+    "image": null,
+    "tags": ["kindness", "action"]
+  },
+  {
+    "id": "2027-01-03",
+    "date": "2027-01-03",
+    "quote": "We are spinning our own fates, good or evil, and never to be undone. Every smallest stroke of virtue or of vice leaves its never-so-little scar.",
+    "author": "William James, Talks to Teachers on Psychology, ch. VIII, \"The Laws of Habit\" (1899)",
+    "person": "William James",
+    "source": "https://www.gutenberg.org/cache/epub/16287/pg16287.txt",
+    "description": "James gave these talks to schoolteachers, and this comes near the end of his chapter on habit. Just before it he says the hell theology promises is no worse than the one we make by habitually fashioning our characters the wrong way. Then comes Rip Van Winkle, in Jefferson's play, excusing each fresh drink with 'I won't count this time.' He may not count it, James answers, but it is being counted none the less. The arithmetic runs both ways: experts are made by so many separate hours of work.",
+    "image": null,
+    "tags": ["character", "discipline"]
+  },
+  {
+    "id": "2027-01-04",
+    "date": "2027-01-04",
+    "quote": "Riches are for the sake of making life comfortable, not life for the sake of amassing riches.",
+    "author": "Saadi, Gulistan 8.1 (trans. Edward B. Eastwick, 2nd ed., 1880)",
+    "person": "Saadi",
+    "source": "https://archive.org/download/gulistanorrosega00sadiuoft/gulistanorrosega00sadiuoft_djvu.txt",
+    "description": "After seven chapters of stories, the Gulistan ends with a chapter of maxims on the duties of society, and this is the first. Saadi follows it with a question he once put to a wise man: who is fortunate, and who unfortunate. The answer is that the fortunate is he who sowed and reaped, the unfortunate he who died and abandoned. The couplet after it refuses even a prayer to the man who spent his life hoarding and never spent his hoard. Money that never becomes a life was never really yours.",
+    "image": null,
+    "tags": ["wealth", "purpose"]
+  },
+  {
+    "id": "2027-01-05",
+    "date": "2027-01-05",
+    "quote": "It is better to wander in a mountain-pass with the wild beasts than to live in the palace of the gods with a fool.",
+    "author": "Bhartrihari, Niti Shataka 14, The Satakas of Bhartrihari (trans. B. Hale Wortham, 1886)",
+    "person": "Bhartrihari",
+    "source": "https://archive.org/download/satakasofbhartri00bharuoft/satakasofbhartri00bharuoft_djvu.txt",
+    "description": "The Niti Shataka is Bhartrihari's century of verses on polity and ethics, and its opening run is mostly about fools. A few verses earlier he says a man may pull a jewel from a crocodile's teeth but cannot win over the mind of one who is foolish and obstinate, and that the Sastras ordain a cure for everything except a fool. This verse closes that run; the next section is headed The Praise of Wisdom. Company is a choice you make more often than you notice.",
+    "image": null,
+    "tags": ["knowledge", "attention"]
+  },
+  {
+    "id": "2027-01-06",
+    "date": "2027-01-06",
+    "quote": "In the face of a true friend a man sees as it were a second self.",
+    "author": "Cicero, On Friendship, ch. 7 (trans. E.S. Shuckburgh, 1900)",
+    "person": "Cicero",
+    "source": "https://www.gutenberg.org/cache/epub/2808/pg2808.txt",
+    "description": "Cicero sets this dialogue a few days after the death of Scipio and gives most of it to Laelius, Scipio's closest friend. Laelius opens by saying friendship can exist only between good men, and he means ordinary decent people, not ideal sages. Just before this line he says friendship enhances prosperity and relieves adversity by halving and sharing it. The next sentence spells out the second self: where his friend is, he is, and if his friend be rich, he is not poor. Pick friends you would be glad to be counted as.",
+    "image": null,
+    "tags": ["kindness", "purpose"]
   }
 ]
