@@ -61,7 +61,9 @@ button { -webkit-tap-highlight-color: transparent; font-family: inherit; }
   color: var(--ink);
 }
 .brand a { color: inherit; }
-.theme-toggle {
+.header-actions { display: flex; gap: 10px; }
+.theme-toggle,
+.search-open {
   background: none;
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -75,7 +77,8 @@ button { -webkit-tap-highlight-color: transparent; font-family: inherit; }
   font-size: 14px;
   transition: border-color .3s, color .3s;
 }
-.theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.theme-toggle:hover,
+.search-open:hover { border-color: var(--accent); color: var(--accent); }
 
 /* Nav */
 .nav {
@@ -308,6 +311,66 @@ button { -webkit-tap-highlight-color: transparent; font-family: inherit; }
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
+/* Search box above the archive filters. An underline rather than a box, to sit
+   with the rest of the page. 17px also stops iOS zooming in on focus. */
+.search-form {
+  position: relative;
+  max-width: 440px;
+  margin: 0 auto 28px;
+}
+.search-input {
+  width: 100%;
+  padding: 8px 34px;
+  font: inherit;
+  font-size: 17px;
+  text-align: center;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color .3s;
+}
+.search-input::placeholder { color: var(--muted); font-style: italic; opacity: 1; }
+.search-input:hover { border-bottom-color: var(--faint); }
+.search-input:focus { border-bottom-color: var(--accent); box-shadow: 0 1px 0 var(--accent); }
+.search-input::-webkit-search-cancel-button { display: none; }
+.search-clear {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 34px;
+  height: 100%;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+}
+.search-clear:hover { color: var(--ink); }
+.search-note {
+  margin: -10px 0 26px;
+  text-align: center;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--muted);
+}
+.search-note button {
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0;
+  cursor: pointer;
+}
+.search-note button:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
 /* Theme filter bar above the archive grid. */
 .tag-bar {
   display: flex;
@@ -502,6 +565,22 @@ button { -webkit-tap-highlight-color: transparent; font-family: inherit; }
   font-weight: 500;
   display: -webkit-box;
   -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Matched words, underlined like a pencil mark in a margin. */
+.archive-card mark {
+  color: inherit;
+  background: none;
+  box-shadow: inset 0 -.45em 0 color-mix(in srgb, var(--accent) 30%, transparent);
+}
+/* Why a result is here, when the quote itself does not show it. */
+.archive-card .why {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

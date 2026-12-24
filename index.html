@@ -42,7 +42,12 @@
   <div class="app">
     <header class="header">
       <div class="brand"><a href="./">Daily Wisdom</a></div>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">☾</button>
+      <div class="header-actions">
+        <button id="search-open" class="search-open" type="button" aria-label="Search quotes" hidden>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+        </button>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">☾</button>
+      </div>
     </header>
 
     <nav class="nav">
@@ -80,8 +85,13 @@
       <!-- Archive view -->
       <section id="archive-view" class="archive-view" aria-label="Archive" hidden>
         <h2 class="archive-title">Archive</h2>
-        <p id="archive-count" class="archive-count"></p>
-        <div class="filter-switch" role="group" aria-label="Filter the archive by">
+        <p id="archive-count" class="archive-count" aria-live="polite"></p>
+        <form id="search-form" class="search-form" role="search" hidden>
+          <input id="search-input" class="search-input" type="search" maxlength="200" placeholder="Search a phrase, author or idea" aria-label="Search quotes" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <button id="search-clear" class="search-clear" type="button" aria-label="Clear search" hidden>×</button>
+        </form>
+        <p id="search-note" class="search-note" aria-live="polite" hidden></p>
+        <div id="filter-switch" class="filter-switch" role="group" aria-label="Filter the archive by">
           <button id="filter-theme" type="button" class="active" aria-pressed="true">Themes</button>
           <button id="filter-author" type="button" aria-pressed="false">Authors</button>
         </div>
@@ -96,6 +106,7 @@
   </div>
 
   <script src="js/config.js"></script>
+  <script src="js/search.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

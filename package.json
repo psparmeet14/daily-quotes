@@ -9,7 +9,8 @@
     "build:cards": "node scripts/build-og-image.mjs",
     "build:tags": "node scripts/build-tags.mjs",
     "coverage": "node scripts/coverage.mjs",
-    "check:dupes": "node scripts/check-duplicates.mjs"
+    "check:dupes": "node scripts/check-duplicates.mjs",
+    "test:search": "node --test scripts/search.test.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
