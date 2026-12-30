@@ -4,7 +4,8 @@
  * A batch branch may change data/quotes.json in exactly one way: new quotes
  * appended on consecutive days after the base branch's last date, each with
  * a source link to the text it was checked against, a person and two themes,
- * and short and plain enough to read at a glance. Existing entries must be
+ * short and plain enough to read at a glance, with the plain-words text the
+ * Instagram carousel needs. Existing entries must be
  * untouched — a batch that quietly edits old quotes would sail through review.
  * Prints the new quotes as markdown, which becomes the pull request
  * description the owner reviews on a phone.
@@ -14,7 +15,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { addDays, readQuotes } from "./lib/calendar.mjs";
-import { readModern, readingProblems } from "./lib/voices.mjs";
+import { plainProblems, readModern, readingProblems } from "./lib/voices.mjs";
 
 const base = process.argv[2] || "origin/main";
 const before = JSON.parse(execFileSync("git", ["show", `${base}:data/quotes.json`], { encoding: "utf8", maxBuffer: 1 << 26 }));
@@ -36,7 +37,7 @@ for (const q of added) {
   if (!/^https?:\/\//.test(q.source || "")) problems.push(`${q.date}: no source link`);
   if (!("person" in q)) problems.push(`${q.date}: no person`);
   if (!Array.isArray(q.tags) || q.tags.length !== 2) problems.push(`${q.date}: needs two themes`);
-  for (const p of readingProblems(q.quote)) problems.push(`${q.date}: ${p}`);
+  for (const p of [...readingProblems(q.quote), ...plainProblems(q)]) problems.push(`${q.date}: ${p}`);
   expect = addDays(q.date, 1);
 }
 const modern = new Set((await readModern()).map((p) => p.person));
@@ -62,11 +63,14 @@ if (added.length) {
       "",
       q.description || "",
       "",
+      `**In simple words (Instagram):** ${q.simple || "—"}  `,
+      `**Example:** ${q.example || "—"}`,
+      "",
     );
   });
   lines.push(
     "---",
-    "**To publish:** tap **Merge**. Each quote then goes live on its own day at midnight IST.  ",
+    "**To publish:** tap **Merge**. Each quote then goes live on its own day at midnight IST, and on Instagram at 8 AM.  ",
     "**To change or drop one:** comment here and ask Claude in the DailyWisdom365 session to apply it, or close this PR and the next weekly run will prepare a fresh batch for these dates.",
   );
 }

@@ -12,13 +12,13 @@
  * publishes one per day.
  *
  * Usage: node scripts/schedule-batch.mjs <batch.json>
- *   batch.json: [{ quote, author, person, source, description, tags }, ...]
+ *   batch.json: [{ quote, author, person, source, description, simple, example, tags }, ...]
  * Run check-duplicates.mjs afterwards; this only does the calendar.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { randomInt } from "node:crypto";
 import { AUTHOR_GAP_DAYS, QUOTES_FILE, addDays, cycleEnd, daysBetween, lastDate, lastUsedBy } from "./lib/calendar.mjs";
-import { readModern, readingProblems } from "./lib/voices.mjs";
+import { plainProblems, readModern, readingProblems } from "./lib/voices.mjs";
 
 const batchFile = process.argv[2];
 if (!batchFile) {
@@ -40,6 +40,7 @@ batch.forEach((e, i) => {
   if (!Array.isArray(e.tags) || e.tags.length !== 2) problems.push(`${at}: needs exactly two tags`);
   if (typeof e.source === "string" && !/^https?:\/\//.test(e.source)) problems.push(`${at}: source must be a URL`);
   if (typeof e.quote === "string") for (const p of readingProblems(e.quote)) problems.push(`${at} (${e.person}): ${p}`);
+  for (const p of plainProblems(e)) problems.push(`${at} (${e.person}): ${p}`);
   if ("id" in e || "date" in e) problems.push(`${at}: leave id/date out — this script assigns them`);
 });
 const people = batch.map((e) => e.person).filter(Boolean);
@@ -127,6 +128,8 @@ const block = order.map((e, i) => [
   `    "person": ${S(e.person)},`,
   `    "source": ${S(e.source)},`,
   `    "description": ${S(e.description)},`,
+  `    "simple": ${S(e.simple)},`,
+  `    "example": ${S(e.example)},`,
   `    "image": null,`,
   `    "tags": [${e.tags.map(S).join(", ")}]`,
   "  }",

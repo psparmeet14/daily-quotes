@@ -8,9 +8,10 @@
 # Node
 node_modules/
 
-# Build output (per-quote OG pages and per-theme tag pages are generated in CI)
+# Build output (OG pages, theme pages and Instagram slides are generated in CI)
 /q/
 /t/
+/ig/
 
 # Claude Code local state (the skills folder is committed)
 .claude/worktrees/

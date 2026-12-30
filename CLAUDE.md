@@ -56,6 +56,7 @@ A daily-quote website focused on life improvement, happiness, success, wealth, f
   - Scripture → the speaker (the Golden Rule, Matthew 7:12, is "Jesus"). A line someone published but did not originate → the originator (Seven Social Sins → Frederick Lewis Donaldson).
   - If a new name sorts wrongly under the last-word surname rule (titles, "of" names, Vietnamese/Chinese order), add it to `SORT_AS` in `js/app.js`.
 - `source` is optional for hand-added quotes and **required** for weekly-batch quotes: the URL of the text the quote was matched against word for word. It shows in the review pull request so the owner can spot-check.
+- `simple` and `example` are **required** for weekly-batch quotes (optional on older ones): what the quote means in words a twelve-year-old knows (max 200 characters), and one ordinary situation that shows it (max 160). They fill slide 2 of the Instagram post. They must be true to the passage around the quote and make no claim that needs a source; limits live in `plainProblems` in `scripts/lib/voices.mjs`. A day without them gets no Instagram post.
 - Images live in `/images`, named by date, compressed to under ~200KB before commit.
 
 ## Repo structure
@@ -75,11 +76,19 @@ daily-quotes/
 ├── package.json        # Build-time devDeps only (satori, resvg) — zero runtime deps
 ├── scripts/            # Build scripts, fonts, and the queue scripts (pick/schedule/check-batch/queue-status)
 ├── .claude/skills/weekly-batch/SKILL.md   # The weekly batch procedure
-└── .github/workflows/  # deploy.yml, quote-batch.yml (checks + review PR), queue-alert.yml
+└── .github/workflows/  # deploy.yml, quote-batch.yml (checks + review PR), queue-alert.yml, instagram.yml
 ```
 
 ## Open Graph share cards
 Each per-quote page (`/q/<date>.html`, from `scripts/build-og.mjs`) points its `og:image` at a per-quote **share card** — a 1200×630 PNG rendered from the quote text by `scripts/build-og-image.mjs` (satori → resvg, Newsreader serif on the brand background, text only, no photo). Cards land in `/q/img/<date>.png` (gitignored, built in CI). These are build-time devDependencies; the deployed site has **no runtime dependencies**. CI runs `npm ci` before the build scripts. Card design/typography lives entirely in `build-og-image.mjs`.
+
+## Instagram (@thedailywisdom365)
+Each day's quote is also posted as a four-slide carousel: the quote, "In simple words" (`simple` + `example`), "Behind the quote" (`description`), and the source.
+- `scripts/build-instagram.mjs` draws 1080x1350 JPEGs into `/ig/<date>-<1..4>.jpg` during the deploy (gitignored; only the last 3 released days). Instagram fetches them from the live site. `--check` confirms every quote fits.
+- `.github/workflows/instagram.yml` runs `scripts/post-instagram.mjs` at 08:00 IST (backup run 10:00). It posts through Meta's official API with the `INSTAGRAM_TOKEN` repository secret, a non-expiring system-user token from the "Daily Wisdom Poster" Meta app. **Never print the token, put it in a URL, or commit it.**
+- **No double posts:** the caption carries "Quote No. N", and the poster skips a number it finds in a recent caption. Don't remove that line from captions.
+- The schedule stays idle until a first post is made with **Run workflow**. "check" there, or pushing a change to the poster, tests everything without publishing.
+- Captions, alt text and the handle live in `scripts/lib/instagram.mjs`; run `npm run test:instagram` after changing it.
 
 ## Design
 The visual design was produced with Claude Design and is available in the `/design-reference` folder (if present). Match it faithfully: calm, premium, editorial aesthetic — warm off-white background, deep charcoal text, one muted accent (gold or sage), large serif quote typography, dark mode support, mobile-first. The quote is the hero; no clutter.
@@ -103,7 +112,7 @@ The owner may send several quotes at once to cover upcoming days. Append them al
 ### Weekly batch (automated, three modern and four classic)
 From 22 Oct 2026 the remaining days of the cycle are filled by a weekly pipeline instead of hand-prepared quotes. The owner's only job is to review and merge a pull request.
 1. **Sunday, 10:00 IST** — a Claude cloud routine runs the `weekly-batch` skill (`.claude/skills/weekly-batch/SKILL.md`). It skips if a batch PR is still open or 8+ days are already queued.
-2. It picks 3 modern people from `data/modern-voices.json` and 4 philosophers from `data/philosophers.json` (`scripts/pick-voices.mjs`: least-quoted first, random among equals, nobody within 21 days of their last quote), verifies one quote each **word for word against a fetched original source** (modern people on the site that published them, philosophers in public-domain texts), writes descriptions in the house voice, and schedules them with `scripts/schedule-batch.mjs` (next empty dates, modern and classic taking turns, no theme repeated on consecutive days).
+2. It picks 3 modern people from `data/modern-voices.json` and 4 philosophers from `data/philosophers.json` (`scripts/pick-voices.mjs`: least-quoted first, random among equals, nobody within 21 days of their last quote), verifies one quote each **word for word against a fetched original source** (modern people on the site that published them, philosophers in public-domain texts), writes descriptions in the house voice and the plain-words text for Instagram, and schedules them with `scripts/schedule-batch.mjs` (next empty dates, modern and classic taking turns, no theme repeated on consecutive days).
    - **Quotes must be plain and short, whoever said them** (since 24 Dec 2026, because long passages from old translations read as too complex): modern English, aim for 25 words; over 35 words, over 220 characters, or old wording ("thou", "hath") is refused by both `schedule-batch.mjs` and the PR check. These limits, and the 3-to-4 mix (`MODERN_PER_WEEK`), live in `scripts/lib/voices.mjs`.
    - **Modern quotes are in copyright:** one or two sentences with the work and year, at most two quotes from any one book or talk across the site, never lyrics, poems, film or advertising lines.
 3. It pushes a branch with one commit, `Queue quotes for <first> to <last>`. The **Check queued quotes** workflow runs `check:dupes` and `scripts/check-batch.mjs` (only additions, contiguous dates, every quote has a source and passes the length and plain-English limits) and opens the PR with each quote, citation, source link and description laid out for phone review.

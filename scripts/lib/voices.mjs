@@ -51,3 +51,27 @@ export function readingProblems(quote) {
   if (old.length) out.push(`old-fashioned wording: ${old.join(", ")}`);
   return out;
 }
+
+// Slide 2 of the Instagram carousel: `simple` says what the quote means and
+// `example` shows it in ordinary life, in words a twelve-year-old knows.
+export const MAX_SIMPLE = 200;
+export const MAX_EXAMPLE = 160;
+const MAX_SENTENCE = 24; // words
+// Claims that need a source this slide does not show.
+const CLAIMS = /\b(studies (show|find|found|say)|research (shows|says|finds|found)|scientists|experts (say|agree)|statistics|per ?cent|proven)\b|\d+ ?%/i;
+
+// What makes the plain-words text too long, too hard or unsafe, as sentences.
+export function plainProblems(e) {
+  const out = [];
+  for (const [key, max] of [["simple", MAX_SIMPLE], ["example", MAX_EXAMPLE]]) {
+    const v = e[key];
+    if (typeof v !== "string" || !v.trim()) { out.push(`missing ${key}`); continue; }
+    if (v.length > max) out.push(`${key} is ${v.length} characters (limit ${max})`);
+    const longest = Math.max(...v.split(/(?<=[.!?:])\s+/).map(wordCount));
+    if (longest > MAX_SENTENCE) out.push(`${key} has a ${longest}-word sentence (limit ${MAX_SENTENCE})`);
+    const old = oldWords(v);
+    if (old.length) out.push(`${key} has old-fashioned wording: ${old.join(", ")}`);
+    if (CLAIMS.test(v)) out.push(`${key} makes a claim that needs a source: "${v.match(CLAIMS)[0]}"`);
+  }
+  return out;
+}

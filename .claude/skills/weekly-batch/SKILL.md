@@ -175,6 +175,8 @@ classic alternate rather than trusting memory.
   "person": "Seneca",
   "source": "https://the exact page or file you verified against",
   "description": "…",
+  "simple": "…",
+  "example": "…",
   "tags": ["stoicism", "attention"]
 }
 ```
@@ -205,6 +207,27 @@ classic alternate rather than trusting memory.
   > Marcus ran an empire through war and plague and still had to talk himself out of bed, in a private notebook he never intended anyone to read. That is most of why the passage survives. Two things get lost when it becomes wake-up-early fuel. The work of a human being, in his ethics, meant acting decently toward other people rather than clearing a to-do list. And a few lines on he grants plainly that rest is necessary, arguing only that we overshoot on it and stop short on everything else.
 
   > Chanakya is usually cast as the Indian Machiavelli, and the Arthashastra does cover espionage and assassination in some detail. Then it says this. The reasoning is partly self-interested, since a contented population is a stable one, which makes it leverage rather than sentiment. It still sets a test most people in charge of something would fail: does your welfare actually move with theirs, or only with your standing.
+
+- **simple** and **example** — slide 2 of the Instagram carousel, "In simple
+  words". The description gives the story; this says plainly what the quote
+  means, for someone who will read nothing else.
+  - **simple**: 2–4 short sentences, at most 200 characters, in words a
+    twelve-year-old knows. Say the idea itself, not who said it or when.
+  - **example**: one ordinary situation that shows it, at most 160 characters:
+    home, work, friends, money, a bus. Something most readers have lived.
+  - **It must be true to the author.** Read the lines around the quote again
+    and write only what they support. If the author has a reason or a limit
+    that changes the meaning, include it (Hegel says leaders never learn from
+    history *because* every age is different).
+  - **It must hold up in real life.** No promises ("you will succeed"), no
+    "always" or "never" that a reader can disprove in a second; prefer "can",
+    "often", "usually". The example is a situation, never presented as a real
+    event. No statistics, "studies show" or science claims.
+  - The scheduling script and the PR check refuse text that is too long, has
+    a sentence over 24 words, or makes a claim that needs a source.
+
+  > **simple:** A real friend does not ask you to do something wrong. And if a friend does ask, you should say no.
+  > **example:** A friend wants you to lie to their boss for them. You can care about them and still say no.
 
 ## 6. Schedule and check
 

@@ -48,6 +48,12 @@ jobs:
       - name: Build per-theme tag pages
         run: node scripts/build-tags.mjs
 
+      # Instagram fetches these when instagram.yml posts at 08:00 IST. A problem
+      # here must never stop the website from releasing its daily quote.
+      - name: Draw Instagram slides
+        continue-on-error: true
+        run: node scripts/build-instagram.mjs
+
       - name: Disable Jekyll processing
         run: touch .nojekyll
 
