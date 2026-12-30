@@ -48,7 +48,8 @@ export function caption(q, n) {
     splitClosing(q.description)[1],
     curly(q.simple),
     `${marker(n)}: ${curly(q.author)}`,
-    "A new quote every day, with its story and its source. Link in bio: dailywisdom365.com",
+    // Also shared to the Facebook Page, where "link in bio" means nothing.
+    "A new quote every day, with its story and its source, at dailywisdom365.com",
     [...new Set(tags)].join(" "),
   ].join("\n\n");
 }
