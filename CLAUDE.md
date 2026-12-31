@@ -74,6 +74,7 @@ daily-quotes/
 ├── data/modern-voices.json  # The modern people it draws from, with sources and lines that aren't theirs
 ├── images/
 ├── package.json        # Build-time devDeps only (satori, resvg) — zero runtime deps
+├── supabase/           # schema.sql (likes), timers.sql (on-time triggers); pasted into the Supabase SQL editor by hand
 ├── scripts/            # Build scripts, fonts, and the queue scripts (pick/schedule/check-batch/queue-status)
 ├── .claude/skills/weekly-batch/SKILL.md   # The weekly batch procedure
 └── .github/workflows/  # deploy.yml, quote-batch.yml (checks + review PR), queue-alert.yml, instagram.yml
@@ -89,6 +90,9 @@ Each day's quote is also posted as a four-slide carousel: the quote, "In simple 
 - **No double posts:** the caption carries "Quote No. N", and the poster skips a number it finds in a recent caption. Don't remove that line from captions.
 - The schedule stays idle until a first post is made with **Run workflow**. "check" there, or pushing a change to the poster, tests everything without publishing.
 - Captions, alt text and the handle live in `scripts/lib/instagram.mjs`; run `npm run test:instagram` after changing it.
+
+## Timing
+GitHub starts its own scheduled runs 4–9 hours late in this repo, so its crons are only a fallback. `supabase/timers.sql` makes Supabase (pg_cron + pg_net) ask GitHub for each run at the right moment: website at 00:00 IST, Instagram at 08:00 with a retry at 08:30. The GitHub token it uses lives only in Supabase Vault as `github_actions_token` (fine-grained, this repo, Actions read/write; it expires, after which everything falls back to being late). When adding a timed job, add it there too.
 
 ## Design
 The visual design was produced with Claude Design and is available in the `/design-reference` folder (if present). Match it faithfully: calm, premium, editorial aesthetic — warm off-white background, deep charcoal text, one muted accent (gold or sage), large serif quote typography, dark mode support, mobile-first. The quote is the hero; no clutter.
