@@ -9,14 +9,15 @@
  *            slides are online and has Instagram accept them. An unpublished
  *            draft expires by itself after 24 hours and is never visible.
  *   --post   the same, then publishes. Used by the "Run workflow" button.
- *   --auto   as --post, for the daily schedule, but does nothing until a
- *            first post has been made by hand with --post.
+ *   --auto   as --post, for the schedule. Never before 08:00 IST: a run up
+ *            to an hour early waits, an earlier one stops. Does nothing until
+ *            a first post has been made by hand with --post.
  *
  * Safe to run twice: the caption carries the quote's number, and a quote
  * whose number is already in a recent caption is not posted again.
  */
 import { readQuotes, todayIST } from "./lib/calendar.mjs";
-import { ANY_MARKER, HANDLE, SLIDES, altTexts, caption, hasMarker, slideUrl } from "./lib/instagram.mjs";
+import { ANY_MARKER, HANDLE, SLIDES, altTexts, caption, hasMarker, minutesToPostTime, slideUrl } from "./lib/instagram.mjs";
 
 const API = "https://graph.facebook.com/v27.0";
 const mode = process.argv[2];
@@ -66,6 +67,11 @@ async function online(url) {
 }
 
 async function main() {
+  if (mode === "--auto") {
+    const early = minutesToPostTime();
+    if (early > 60) done(`Too early to post (${early} minutes before 08:00 IST). A later run will do it.`);
+    if (early) await wait(early * 60);
+  }
   const today = todayIST();
   const quotes = (await readQuotes()).sort((a, b) => (a.date < b.date ? -1 : 1));
   const n = quotes.findIndex((q) => q.date === today) + 1;

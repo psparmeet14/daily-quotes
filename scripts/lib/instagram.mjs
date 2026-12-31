@@ -12,6 +12,13 @@ export const SLIDES = 4;
 // images when it posts, so older ones are never needed again.
 export const KEEP_DAYS = 3;
 
+// Posts go out at 08:00 IST. Minutes left until then, 0 once it has passed.
+export const POST_HOUR = 8;
+export function minutesToPostTime(now = new Date()) {
+  const [h, m] = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" }).split(":").map(Number);
+  return Math.max(0, POST_HOUR * 60 - (h * 60 + m));
+}
+
 export const slidePath = (id, k) => `ig/${id}-${k}.jpg`;
 export const slideUrl = (id, k) => `${SITE}/${slidePath(id, k)}`;
 

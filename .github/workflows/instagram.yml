@@ -3,7 +3,8 @@ name: Post to Instagram
 # Publishes the day's quote as a four-slide carousel on @thedailywisdom365.
 # The slides are drawn by the midnight deploy and served from the site.
 #
-#   schedule   posts by itself, once a first post has been made by hand
+#   schedule   posts by itself at or soon after 08:00 IST, once a first post
+#              has been made by hand
 #   Run workflow   post now, or "check" to test everything without publishing
 #   push       a change to the poster runs the check, never a post
 #
@@ -11,10 +12,13 @@ name: Post to Instagram
 
 on:
   schedule:
-    # 02:30 UTC = 08:00 IST. The later run is a backup in case the first is
-    # delayed or fails; it does nothing when the quote is already posted.
-    - cron: "30 2 * * *"
-    - cron: "30 4 * * *"
+    # GitHub starts scheduled runs 4 to 9 hours late in this repo (measured
+    # Dec 2026), so one 08:00 IST timer posted in the afternoon. Instead this
+    # asks every hour from 22:47 to 10:47 IST. A run that starts before 07:00
+    # stops at once, one between 07:00 and 08:00 waits for 08:00, and the
+    # first one after that posts. The rest see the quote is up and do nothing.
+    - cron: "17 17-23 * * *"
+    - cron: "17 0-5 * * *"
   workflow_dispatch:
     inputs:
       action:
@@ -40,7 +44,7 @@ permissions:
 jobs:
   instagram:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 110
     steps:
       - name: Checkout
         uses: actions/checkout@v4

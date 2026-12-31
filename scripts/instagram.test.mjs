@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readQuotes } from "./lib/calendar.mjs";
-import { ANY_MARKER, altTexts, caption, hasMarker, shortAuthor, splitClosing } from "./lib/instagram.mjs";
+import { ANY_MARKER, altTexts, caption, hasMarker, minutesToPostTime, shortAuthor, splitClosing } from "./lib/instagram.mjs";
 import { plainProblems } from "./lib/voices.mjs";
 
 const quotes = (await readQuotes()).sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -43,4 +43,13 @@ test("plain-words text is short, simple and makes no unsourced claims", () => {
   assert.equal(plainProblems({}).length, 2);
   assert.match(plainProblems({ simple: "Studies show 80% of people agree.", example: "You try it." }).join(), /needs a source/);
   assert.match(plainProblems({ simple: "x".repeat(300), example: "You try it." }).join(), /limit/);
+});
+
+test("automatic posts wait for 08:00 IST", () => {
+  const at = (utc) => minutesToPostTime(new Date(`2026-12-31T${utc}:00Z`));
+  assert.equal(at("02:30"), 0);   // 08:00 IST
+  assert.equal(at("12:09"), 0);   // 17:39 IST, a late run still posts
+  assert.equal(at("01:45"), 45);  // 07:15 IST
+  assert.equal(at("18:30"), 480); // midnight IST
+  assert.equal(at("23:51"), 159); // 05:21 IST
 });
