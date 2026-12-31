@@ -12,13 +12,13 @@ name: Post to Instagram
 
 on:
   schedule:
-    # GitHub starts scheduled runs 4 to 9 hours late in this repo (measured
-    # Dec 2026), so one 08:00 IST timer posted in the afternoon. Instead this
-    # asks every hour from 22:47 to 10:47 IST. A run that starts before 07:00
-    # stops at once, one between 07:00 and 08:00 waits for 08:00, and the
-    # first one after that posts. The rest see the quote is up and do nothing.
-    - cron: "17 17-23 * * *"
-    - cron: "17 0-5 * * *"
+    # Backup only: Supabase starts this at 08:00 IST (supabase/timers.sql).
+    # GitHub starts its own scheduled runs 4 to 9 hours late in this repo, so
+    # these are spread through the night and land between morning and
+    # afternoon. One that starts before 08:00 stops or waits; one that finds
+    # the quote already posted does nothing.
+    - cron: "17 19,21,23 * * *"
+    - cron: "17 1,4 * * *"
   workflow_dispatch:
     inputs:
       action:
