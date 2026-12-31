@@ -616,6 +616,7 @@ button { -webkit-tap-highlight-color: transparent; font-family: inherit; }
   letter-spacing: .14em;
   color: var(--faint);
 }
+.footer .copyright { display: block; margin-top: 8px; font-size: 11px; }
 
 /* Toast */
 .toast {

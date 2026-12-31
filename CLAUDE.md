@@ -133,6 +133,7 @@ To change a quote in an open batch PR, edit `data/quotes.json` on that branch (k
 
 ## Conventions
 - Conventional, readable commit messages.
+- All rights reserved (`LICENSE`, footer notice, `UNLICENSED` in package.json): the repo is public but not open source. Quotes belong to their authors. Keep `scripts/fonts/OFL.txt` with the Newsreader files, as its licence requires.
 - No secrets in the repo. The Supabase anon key is safe to expose client-side (that's its purpose), but nothing else.
 - Test the site locally (simple HTTP server) before pushing when making structural changes.
 - Keep dependencies near zero. Prefer platform features over libraries.
