@@ -48,6 +48,9 @@ jobs:
       - name: Build per-theme tag pages
         run: node scripts/build-tags.mjs
 
+      - name: List the pages for search engines
+        run: node scripts/build-sitemap.mjs
+
       # Instagram fetches these when instagram.yml posts at 08:00 IST. A problem
       # here must never stop the website from releasing its daily quote.
       - name: Draw Instagram slides

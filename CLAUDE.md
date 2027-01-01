@@ -64,6 +64,7 @@ A daily-quote website focused on life improvement, happiness, success, wealth, f
 daily-quotes/
 ├── CLAUDE.md
 ├── CNAME               # Custom domain (www.dailywisdom365.com) — do not delete
+├── robots.txt          # Points search engines to sitemap.xml (built in CI)
 ├── index.html          # Today's quote (default)
 ├── archive.html        # All quotes
 ├── css/style.css
@@ -79,6 +80,11 @@ daily-quotes/
 ├── .claude/skills/weekly-batch/SKILL.md   # The weekly batch procedure
 └── .github/workflows/  # deploy.yml, quote-batch.yml (checks + review PR), queue-alert.yml, instagram.yml
 ```
+
+## Pages, sitemap and icon
+- `/q/<date>.html` and `/t/<theme>.html` are the real `index.html` / `archive.html` with that page's title, share tags, canonical address and text written in by `scripts/lib/page-shell.mjs`; `js/app.js` opens on the quote or theme in the address. **They must not redirect:** they did until Jan 2027, and Google does not list pages that redirect. They use `<base href="/">`, so keep links in the templates relative to the site root. The build stops if a template change breaks a replacement.
+- `scripts/build-sitemap.mjs` writes `sitemap.xml` (gitignored, built in CI after the release filter, so it never lists a queued quote). `robots.txt` points to it.
+- `favicon.svg`, `favicon.png` and `apple-touch-icon.png` are the gold quotation mark from the Instagram profile picture. Both footers link to Instagram and Facebook.
 
 ## Open Graph share cards
 Each per-quote page (`/q/<date>.html`, from `scripts/build-og.mjs`) points its `og:image` at a per-quote **share card** — a 1200×630 PNG rendered from the quote text by `scripts/build-og-image.mjs` (satori → resvg, Newsreader serif on the brand background, text only, no photo). Cards land in `/q/img/<date>.png` (gitignored, built in CI). These are build-time devDependencies; the deployed site has **no runtime dependencies**. CI runs `npm ci` before the build scripts. Card design/typography lives entirely in `build-og-image.mjs`.

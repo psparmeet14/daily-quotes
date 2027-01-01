@@ -5,8 +5,8 @@
  * client-side, so a crawler sees nothing. These pages give each theme a real
  * indexable URL ("persistence quotes") carrying the quote list in the HTML,
  * plus its own Open Graph card so a theme link unfurls when shared. Same
- * pattern as /q/: crawlers read the markup, humans are bounced into the app
- * at archive.html?tag=<theme> where the interactive filter takes over.
+ * pattern as /q/: each page is the real archive.html with the theme's list
+ * written in, and js/app.js opens it filtered (see lib/page-shell.mjs).
  *
  * Also renders a per-theme share card into /t/img/<theme>.png.
  *
@@ -18,12 +18,11 @@ import { Resvg } from "@resvg/resvg-js";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { SITE_URL, esc, put, readTemplate, shell } from "./lib/page-shell.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const FONTS = path.join(__dirname, "fonts");
-
-const SITE_URL = (process.env.SITE_URL || "https://www.dailywisdom365.com").replace(/\/+$/, "");
 
 const font = async (f) => await readFile(path.join(FONTS, f));
 const fonts = [
@@ -33,10 +32,6 @@ const fonts = [
 ];
 
 const BG = "#F7F4ED", INK = "#29261F", GOLD = "#A98B4F", MUTE = "#6B6357";
-
-const esc = (s) =>
-  String(s == null ? "" : s)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -101,69 +96,23 @@ function card(theme, count) {
   };
 }
 
-function page(theme, list) {
-  const title = `${cap(theme)} quotes · Daily Wisdom`;
+// archive.html filtered to one theme, newest first like the archive.
+function page(template, theme, list) {
   const desc = BLURB[theme] || `Every Daily Wisdom quote tagged ${theme}.`;
-  const url = `${SITE_URL}/t/${theme}.html`;
-  const image = `${SITE_URL}/t/img/${theme}.png`;
-  const appUrl = `../archive.html?tag=${encodeURIComponent(theme)}`;
-
-  // Newest first, matching the archive.
-  const items = list.slice().reverse().map((q) => `      <li>
-        <a href="../q/${esc(q.id)}.html">${esc("“" + q.quote + "”")}</a>
-        <span>— ${esc(q.author)}</span>
-      </li>`).join("\n");
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(title)}</title>
-  <meta name="description" content="${esc(desc)}">
-  <link rel="canonical" href="${esc(url)}">
-
-  <meta property="og:site_name" content="Daily Wisdom">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="${esc(title)}">
-  <meta property="og:description" content="${esc(desc)}">
-  <meta property="og:url" content="${esc(url)}">
-  <meta property="og:image" content="${esc(image)}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${esc(title)}">
-  <meta name="twitter:description" content="${esc(desc)}">
-  <meta name="twitter:image" content="${esc(image)}">
-
-  <!-- Humans go to the interactive archive; crawlers keep the list below. -->
-  <script>location.replace(${JSON.stringify(appUrl)});</script>
-  <style>
-    body{font-family:Georgia,serif;background:#F7F4ED;color:#29261F;margin:0;padding:48px 24px;
-      max-width:760px;margin-inline:auto;line-height:1.5}
-    h1{font-size:30px;font-weight:500;margin:0 0 6px}
-    p.lede{color:#6B6357;margin:0 0 28px}
-    ul{list-style:none;padding:0;margin:0}
-    li{margin:0 0 20px}
-    a{color:#29261F;text-decoration:none}
-    a:hover{color:#A98B4F}
-    span{display:block;color:#6B6357;font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin-top:5px}
-    .back{display:inline-block;margin-top:30px;color:#A98B4F}
-    @media (prefers-color-scheme:dark){
-      body{background:#191713;color:#EAE4D6}a{color:#EAE4D6}p.lede,span{color:#97907F}
-    }
-  </style>
-</head>
-<body>
-  <h1>${esc(cap(theme))}</h1>
-  <p class="lede">${esc(desc)}</p>
-  <ul>
-${items}
-  </ul>
-  <a class="back" href="${esc(appUrl)}">Browse Daily Wisdom →</a>
-</body>
-</html>
-`;
+  const html = shell(template, {
+    title: `${cap(theme)} quotes · Daily Wisdom`,
+    desc,
+    url: `${SITE_URL}/t/${theme}.html`,
+    image: `${SITE_URL}/t/img/${theme}.png`,
+    type: "website",
+  });
+  const cards = list.slice().reverse().map((q) => `
+          <a class="archive-card" href="/q/${esc(q.id)}.html"><span class="preview">“${esc(q.quote)}”</span><span class="foot"><span class="author">${esc(q.author)}</span></span></a>`).join("");
+  return put(
+    put(html, '<h2 class="archive-title">Archive</h2>', `<h2 class="archive-title">Archive</h2>
+        <p id="archive-intro" class="archive-intro" data-tag="${esc(theme)}">${esc(desc)}</p>`),
+    '<div id="archive-grid" class="archive-grid"></div>', `<div id="archive-grid" class="archive-grid">${cards}
+        </div>`);
 }
 
 async function main() {
@@ -180,12 +129,13 @@ async function main() {
     }
   }
 
+  const template = await readTemplate("archive.html");
   const outDir = path.join(ROOT, "t");
   const imgDir = path.join(outDir, "img");
   await mkdir(imgDir, { recursive: true });
 
   for (const [theme, list] of byTag) {
-    await writeFile(path.join(outDir, `${theme}.html`), page(theme, list), "utf8");
+    await writeFile(path.join(outDir, `${theme}.html`), page(template, theme, list), "utf8");
     const svg = await satori(card(theme, list.length), { width: 1200, height: 630, fonts });
     const png = new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng();
     await writeFile(path.join(imgDir, `${theme}.png`), png);

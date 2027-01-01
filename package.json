@@ -8,6 +8,7 @@
     "build:og": "node scripts/build-og.mjs",
     "build:cards": "node scripts/build-og-image.mjs",
     "build:tags": "node scripts/build-tags.mjs",
+    "build:sitemap": "node scripts/build-sitemap.mjs",
     "build:instagram": "node scripts/build-instagram.mjs",
     "test:instagram": "node --test scripts/instagram.test.mjs",
     "coverage": "node scripts/coverage.mjs",

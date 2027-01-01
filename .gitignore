@@ -12,6 +12,7 @@ node_modules/
 /q/
 /t/
 /ig/
+/sitemap.xml
 
 # Claude Code local state (the skills folder is committed)
 .claude/worktrees/

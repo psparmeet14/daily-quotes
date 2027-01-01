@@ -167,9 +167,15 @@
     return -1;
   }
 
-  // Directory that index.html / archive.html live in (site root on Pages).
+  // The site root: the page's own directory, or its <base> on /q/ and /t/ pages.
   function baseHref() {
-    return location.origin + location.pathname.replace(/[^/]*$/, "");
+    return new URL(".", document.baseURI).href;
+  }
+  // /q/<date>.html and /t/<theme>.html are this same app, opened on one quote
+  // or theme by the address itself. A query string means the reader moved on.
+  function pageParam(kind) {
+    var m = location.search ? null : location.pathname.match(/\/([qt])\/([a-z0-9-]+)\.html$/);
+    return m && m[1] === kind ? m[2] : "";
   }
   // Canonical shareable link = the pre-rendered OG page (unfurls richly).
   function shareUrl(id) {
@@ -187,16 +193,15 @@
 
   function readUrl() {
     var params = new URLSearchParams(location.search);
-    var id = params.get("date") || (location.hash ? location.hash.slice(1) : "");
-    // ?q=, ?author=<slug> and ?tag=<theme> open the archive filtered. The
-    // static /t/ pages land on ?tag=.
+    var id = params.get("date") || pageParam("q") || (location.hash ? location.hash.slice(1) : "");
+    // ?q=, ?author=<slug>, ?tag=<theme> and /t/ pages open the archive filtered.
     var query = (params.get("q") || "").trim().slice(0, 200);
     if (canSearch(query)) { state.query = query; state.view = "archive"; return; }
     var author = params.get("author");
     if (author && personBySlug(author)) {
       state.author = author; state.filterBy = "author"; state.view = "archive"; return;
     }
-    var tag = params.get("tag");
+    var tag = params.get("tag") || pageParam("t");
     if (tag && allTags().indexOf(tag) >= 0) {
       state.tag = tag; state.filterBy = "theme"; state.view = "archive"; return;
     }
@@ -553,6 +558,8 @@
   }
 
   function renderArchive() {
+    // The theme pages' introduction belongs to that theme's list only.
+    if (els.archiveIntro) els.archiveIntro.hidden = state.tag !== els.archiveIntro.getAttribute("data-tag");
     var grid = els.archiveGrid;
     grid.innerHTML = "";
     var found = null;
@@ -924,6 +931,7 @@
     els.sinceLabel = document.getElementById("since-label");
     els.countLabel = document.getElementById("count-label");
     els.archiveCount = document.getElementById("archive-count");
+    els.archiveIntro = document.getElementById("archive-intro");
     els.filterSwitch = document.getElementById("filter-switch");
     els.searchOpen = document.getElementById("search-open");
     els.searchForm = document.getElementById("search-form");
@@ -1089,14 +1097,17 @@
         setupLightbox();
         setSinceLabel();
         render();
-        syncUrl(true);
+        // A /q/ or /t/ page keeps its own address and title: that is the link
+        // worth copying, and the one search engines list.
+        var own = pageParam("q") || pageParam("t");
+        if (!own || (own !== state.tag && own !== state.quotes[state.idx].id)) syncUrl(true);
         startClock();
         // Populate global like counts, then refresh what's on screen.
         fetchCounts().then(function () { if (LIKES_API) render(); });
       })
       .catch(function (err) {
         var t = document.getElementById("quote-text");
-        if (t) t.textContent = "Could not load quotes.";
+        if (t && !t.textContent) t.textContent = "Could not load quotes.";
         // eslint-disable-next-line no-console
         console.error("Daily Wisdom: failed to load quotes.json", err);
       });

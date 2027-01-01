@@ -3,9 +3,10 @@
  *
  * Why: the site is a static SPA that reads quotes.json at runtime, but social
  * crawlers (LinkedIn, X, Slack, Facebook) do NOT run JS. So each shared link
- * needs its own server-rendered <meta> tags to unfurl into a rich card. These
- * pages carry per-quote Open Graph / Twitter tags and then bounce a human
- * visitor to the SPA at index.html?date=<id>.
+ * needs its own server-rendered <meta> tags to unfurl into a rich card. Each
+ * page is the real index.html with the quote's tags and text written in, and
+ * js/app.js opens on the quote in the address. Nothing redirects, so search
+ * engines can list the pages too (see lib/page-shell.mjs).
  *
  * Zero dependencies. Run: `node scripts/build-og.mjs` (also runs in CI).
  */
@@ -13,76 +14,38 @@ import { readFile, writeFile, mkdir, rm, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { SITE_URL, esc, put, readTemplate, shell } from "./lib/page-shell.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 
-// Canonical origin the pages advertise. Override with SITE_URL in CI if needed.
-const SITE_URL = (process.env.SITE_URL || "https://www.dailywisdom365.com")
-  .replace(/\/+$/, "");
-
-const esc = (s) =>
-  String(s == null ? "" : s)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-
 const truncate = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
+const longDate = (id) => new Date(id + "T00:00:00Z").toLocaleDateString("en-US",
+  { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
-function page(q, num) {
-  const title = `“${q.quote}” — ${q.author}`;
-  const desc = q.description
-    ? truncate(q.description, 200)
-    : `Quote №${num} · Daily Wisdom — one quote a day on life, wealth, health, and wellbeing.`;
-  const url = `${SITE_URL}/q/${q.id}.html`;
-  // Per-quote share card carrying the actual quote text (built by
-  // build-og-image.mjs into q/img/<id>.png). Text only — no photo — even when
-  // the quote has its own image, so every unfurl stays clean and on-brand.
-  const image = `${SITE_URL}/q/img/${q.id}.png`;
-  const appUrl = `../index.html?date=${encodeURIComponent(q.id)}`;
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${esc(title)} · Daily Wisdom</title>
-  <meta name="description" content="${esc(desc)}">
-  <link rel="canonical" href="${esc(url)}">
-
-  <meta property="og:site_name" content="Daily Wisdom">
-  <meta property="og:type" content="article">
-  <meta property="og:title" content="${esc(title)}">
-  <meta property="og:description" content="${esc(desc)}">
-  <meta property="og:url" content="${esc(url)}">
-  <meta property="og:image" content="${esc(image)}">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${esc(title)}">
-  <meta name="twitter:description" content="${esc(desc)}">
-  <meta name="twitter:image" content="${esc(image)}">
-
-  <!-- Bounce human visitors to the app; crawlers keep the meta above. -->
-  <meta http-equiv="refresh" content="0; url=${esc(appUrl)}">
-  <script>location.replace(${JSON.stringify(appUrl)});</script>
-  <style>
-    body{font-family:Georgia,serif;background:#F7F4ED;color:#29261F;margin:0;
-      min-height:100dvh;display:flex;align-items:center;justify-content:center;text-align:center;padding:40px}
-    a{color:#A98B4F}
-    @media (prefers-color-scheme:dark){body{background:#191713;color:#EAE4D6}}
-  </style>
-</head>
-<body>
-  <div>
-    <blockquote style="font-size:24px;max-width:600px;line-height:1.4">${esc("“" + q.quote + "”")}</blockquote>
-    <p style="letter-spacing:.1em;text-transform:uppercase;font-size:13px">— ${esc(q.author)}</p>
-    <p><a href="${esc(appUrl)}">Continue to Daily Wisdom →</a></p>
-  </div>
-</body>
-</html>
-`;
+// index.html with this quote written in. The share card (built by
+// build-og-image.mjs into q/img/<id>.png) is text only, no photo, even when
+// the quote has its own image, so every preview stays clean and on-brand.
+function page(template, q, num) {
+  let html = shell(template, {
+    title: `“${q.quote}” — ${q.author} · Daily Wisdom`,
+    desc: q.description
+      ? truncate(q.description, 200)
+      : `Quote №${num} · Daily Wisdom — one quote a day on life, wealth, health, and wellbeing.`,
+    url: `${SITE_URL}/q/${q.id}.html`,
+    image: `${SITE_URL}/q/img/${q.id}.png`,
+    type: "article",
+  });
+  const fill = (id, tag, cls, text) => {
+    const attrs = `id="${id}"${cls ? ` class="${cls}"` : ""}`;
+    html = put(html, `<${tag} ${attrs}></${tag}>`, `<${tag} ${attrs}>${esc(text)}</${tag}>`);
+  };
+  fill("date-label", "span", "", longDate(q.id));
+  fill("quote-num", "div", "quote-num", `Quote №${num}`);
+  fill("quote-text", "blockquote", "quote-text", `“${q.quote}”`);
+  fill("quote-author", "div", "quote-author", `— ${q.author}`);
+  fill("quote-desc", "p", "quote-desc", q.description || "");
+  return html;
 }
 
 async function main() {
@@ -91,6 +54,7 @@ async function main() {
     a.date < b.date ? -1 : a.date > b.date ? 1 : 0
   );
 
+  const template = await readTemplate("index.html");
   const outDir = path.join(ROOT, "q");
   await mkdir(outDir, { recursive: true });
   // Clear stale top-level pages but preserve q/img (the per-quote card PNGs,
@@ -104,7 +68,7 @@ async function main() {
 
   for (let i = 0; i < quotes.length; i++) {
     const q = quotes[i];
-    await writeFile(path.join(outDir, `${q.id}.html`), page(q, i + 1), "utf8");
+    await writeFile(path.join(outDir, `${q.id}.html`), page(template, q, i + 1), "utf8");
   }
 
   console.log(`build-og: wrote ${quotes.length} page(s) to /q using SITE_URL=${SITE_URL}`);
